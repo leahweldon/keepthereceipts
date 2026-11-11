@@ -1,7 +1,7 @@
 import type { Tag, Win, Size } from "./types";
 import { toISO } from "./stats";
 
-const RAW: [number, string, Tag[], Size, string?, string?][] = [
+const RAW: [number, string, Tag[], Size, (string | undefined)?, (string | undefined)?][] = [
   [3, "Shipped dark mode for the settings page", ["shipped"], 3, "Top requested feature last quarter", "Design team"],
   [8, "Fixed flaky checkout e2e test", ["fixed"], 2, "CI green rate up from 82% to 97%"],
   [12, "Paired with new intern on her first PR", ["mentored", "helped"], 2, undefined, "Aisha"],

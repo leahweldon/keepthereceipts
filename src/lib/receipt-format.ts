@@ -12,7 +12,7 @@ const stars = (n: number) => "★".repeat(n);
 export function toMarkdown(wins: Win[], rangeLabel: string) {
   const lines = [`# Performance review — ${rangeLabel}`, "", `**${wins.length} wins**`, ""];
   groupForReceipt(wins).forEach((g) => {
-    lines.push(`## ${g.tag[0].toUpperCase() + g.tag.slice(1)}`, "");
+    lines.push(`## ${g.tag.charAt(0).toUpperCase() + g.tag.slice(1)}`, "");
     g.wins.forEach((w) => {
       let l = `- **${w.title}** ${stars(w.size)} (${w.date})`;
       if (w.impact) l += ` — ${w.impact}`;

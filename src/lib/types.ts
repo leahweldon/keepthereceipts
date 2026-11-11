@@ -5,9 +5,9 @@ export type Win = {
   id: string;
   date: string; // YYYY-MM-DD
   title: string;
-  impact?: string;
-  who?: string;
-  link?: string;
+  impact?: string | undefined;
+  who?: string | undefined;
+  link?: string | undefined;
   tags: Tag[];
   size: Size;
   createdAt: string;

@@ -58,7 +58,7 @@ function Field({ label, htmlFor, children, hint }: { label: string; htmlFor?: st
   );
 }
 
-function WinForm({ win, onDone }: { win?: Win | null; onDone: (id?: string) => void }) {
+function WinForm({ win, onDone }: { win?: Win | null | undefined; onDone: (id?: string) => void }) {
   const [t, setT] = useState(win?.title ?? "");
   const [date, setDate] = useState(win?.date ?? today());
   const [tags, setTags] = useState<Tag[]>(win?.tags ?? []);
