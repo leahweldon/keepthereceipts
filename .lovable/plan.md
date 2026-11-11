@@ -2,19 +2,19 @@
 
 Turns Receipts from browser-only into signed-in accounts on Lovable Cloud, with private-by-default items, small invite-only "tabs", and stamps. Same visual language as today; no new styles.
 
-## Note on design
-The brief says "red accent", but the current app uses a **mint** accent. Plan: keep mint for everything existing, and use the destructive red **only** for stamps (REFUND, NICE, PAID, etc.) so they read like ink. Tell me if you want the whole accent switched to red instead.
+## Design
+Keep the current accent and styles unchanged (restyle comes later). Stamps reuse the existing red token.
 
 ## What users get
 - **Signed out:** home shows a read-only demo with sample receipts and a "START YOUR OWN ROLL" button. Sign in with email/password or Google.
-- **First sign-in:** if this browser has local receipts, a prompt "Import n receipts from this browser" — imports, then clears local copy. Can be dismissed.
-- **Item sheet:** WIN / REFUND switch (refund relabels Impact as LEARNED and prints a rotated red REFUND stamp) and a "SHARE TO MY TABS" toggle, off by default.
+- **First sign-in:** if this browser has local receipts, a prompt "Import n receipts from this browser" — imports them all as private, then clears the local copy. Can be dismissed.
+- **Item sheet:** WIN / REFUND switch (refund relabels Impact as LEARNED and prints a rotated red REFUND stamp) and a "SHARE TO MY TABS" toggle, off by default, with muted mono text below: "Visible to everyone in your tabs."
 - **Home:** unchanged stats (own items only), plus a small TO TRY section above the diary.
 - **/tabs:** your tabs, OPEN A TAB (name -> invite link /join/<code> with copy), JOIN WITH CODE.
 - **/join/<code>:** joins after sign-in, then goes to the tab.
 - **/tab/<id>:** one receipt per week (Mon–Sun, your local time). Header "TAB: name · WEEK n", members' shared items grouped by person, refunds included, "SUBTOTAL: n ITEMS ACROSS m PEOPLE", "TAB CLOSES SUNDAY 23:59" or "CLOSED · PAID" for past weeks. Prev/next week arrows, member list, copy invite link.
 - **Stamps:** on friends' items, toggle NICE / PAID ✓ / STEAL THIS / SAME; yours show as small rotated red stamps. No totals. Your own items show "stamped by names" in muted mono.
-- **STEAL THIS** also copies the item privately into your roll as "TRY: title" (kind to_try). Un-stamping does not delete the copy.
+- **STEAL THIS** also copies only the title and tags privately into your roll as "TRY: title" (kind to_try); impact, who and link are not copied. Un-stamping does not delete the copy.
 - Nav gains "Tabs" and a sign-in / account menu with sign-out.
 - No public profiles, search, follower counts or comments.
 
@@ -27,12 +27,13 @@ The brief says "red accent", but the current app uses a **mint** accent. Plan: k
 - Check constraints for title length, size range, kinds. to_try items forced private.
 
 ## Helper functions (SECURITY DEFINER, fixed search_path)
+create_tab, join_tab and steal_win take no user parameter; the acting user is always auth.uid() (reject if null).
 - is_tab_member(_tab, _user) -> bool
 - shares_a_tab(_a, _b) -> bool
 - can_see_win(_win, _user) -> bool: owner, or (shared and shares_a_tab(owner, user))
 - create_tab(name) -> tab: generates code, inserts tab + creator as member
 - join_tab(code) -> tab_id: validates code, rejects if 20 members, idempotent
-- steal_win(win_id): requires can_see_win, inserts 'steal' stamp + private to_try copy
+- steal_win(win_id): requires can_see_win, inserts 'steal' stamp + private to_try copy (title prefixed, tags only)
 - tab_members_profiles(tab): display names of members (only for members)
 
 ## RLS policies (for review)
