@@ -22,8 +22,8 @@ export function parseStore(raw: unknown): Store | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
   if (o.version !== 1 || !Array.isArray(o.wins)) return null;
-  if (!o.wins.every(isWin)) return null;
-  return { version: 1, wins: o.wins as Win[] };
+  if (!(o["wins"] as unknown[]).every(isWin)) return null;
+  return { version: 1, wins: o["wins"] as Win[] };
 }
 
 let cache: Store | null = null;

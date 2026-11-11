@@ -13,7 +13,7 @@ describe("receipts rules", () => {
   it("builds 13 weekly buckets ending this week", () => {
     const b = weekBuckets([w("1", "2026-11-11"), w("2", "2026-11-10")], new Date(2026, 10, 11));
     expect(b).toHaveLength(13);
-    expect(b[12].count).toBe(2);
+    expect(b[12]?.count).toBe(2);
   });
   it("rejects stores with wrong version or titles over 80 chars", () => {
     expect(parseStore({ version: 2, wins: [] })).toBeNull();
