@@ -14,13 +14,188 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string
+          handle: string
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name: string
+          handle: string
+          id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          handle?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      stamps: {
+        Row: {
+          created_at: string
+          kind: string
+          user_id: string
+          win_id: string
+        }
+        Insert: {
+          created_at?: string
+          kind: string
+          user_id?: string
+          win_id: string
+        }
+        Update: {
+          created_at?: string
+          kind?: string
+          user_id?: string
+          win_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stamps_win_id_fkey"
+            columns: ["win_id"]
+            isOneToOne: false
+            referencedRelation: "wins"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tab_members: {
+        Row: {
+          joined_at: string
+          tab_id: string
+          user_id: string
+        }
+        Insert: {
+          joined_at?: string
+          tab_id: string
+          user_id: string
+        }
+        Update: {
+          joined_at?: string
+          tab_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tab_members_tab_id_fkey"
+            columns: ["tab_id"]
+            isOneToOne: false
+            referencedRelation: "tabs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tabs: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          invite_code: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          invite_code: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          invite_code?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      wins: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          impact: string | null
+          kind: string
+          link: string | null
+          size: number
+          source_win_id: string | null
+          tags: string[]
+          title: string
+          user_id: string
+          visibility: string
+          who: string | null
+        }
+        Insert: {
+          created_at?: string
+          date: string
+          id?: string
+          impact?: string | null
+          kind?: string
+          link?: string | null
+          size?: number
+          source_win_id?: string | null
+          tags?: string[]
+          title: string
+          user_id?: string
+          visibility?: string
+          who?: string | null
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: string
+          impact?: string | null
+          kind?: string
+          link?: string | null
+          size?: number
+          source_win_id?: string | null
+          tags?: string[]
+          title?: string
+          user_id?: string
+          visibility?: string
+          who?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wins_source_win_id_fkey"
+            columns: ["source_win_id"]
+            isOneToOne: false
+            referencedRelation: "wins"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_see_win: { Args: { _user: string; _win: string }; Returns: boolean }
+      create_tab: {
+        Args: { _name: string }
+        Returns: {
+          created_at: string
+          created_by: string
+          id: string
+          invite_code: string
+          name: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tabs"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      is_tab_member: { Args: { _tab: string; _user: string }; Returns: boolean }
+      join_tab: { Args: { _code: string }; Returns: string }
+      shares_a_tab: { Args: { _a: string; _b: string }; Returns: boolean }
+      steal_win: { Args: { _win: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never
