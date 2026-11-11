@@ -5,7 +5,7 @@ const EMPTY: Store = { version: 1, wins: [] };
 
 function isWin(w: unknown): w is Win {
   if (!w || typeof w !== "object") return false;
-  const o = w as Record<string, unknown>;
+  const o = w as { [K in keyof Win]?: unknown };
   const optStr = (v: unknown) => v === undefined || typeof v === "string";
   return (
     typeof o.id === "string" &&
@@ -20,10 +20,10 @@ function isWin(w: unknown): w is Win {
 
 export function parseStore(raw: unknown): Store | null {
   if (!raw || typeof raw !== "object") return null;
-  const o = raw as Record<string, unknown>;
+  const o = raw as { version?: unknown; wins?: unknown };
   if (o.version !== 1 || !Array.isArray(o.wins)) return null;
-  if (!(o["wins"] as unknown[]).every(isWin)) return null;
-  return { version: 1, wins: o["wins"] as Win[] };
+  if (!o.wins.every(isWin)) return null;
+  return { version: 1, wins: o.wins as Win[] };
 }
 
 let cache: Store | null = null;
