@@ -173,16 +173,12 @@
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--mint) 15%, transparent), 0 0 40px -8px color-mix(in oklab, var(--mint) 35%, transparent);
 }
 @utility receipt-paper {
-  background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-mono);
-  --edge: radial-gradient(circle at 8px 0, transparent 6px, #000 6.5px);
-  -webkit-mask: linear-gradient(#000 0 0) center / 100% calc(100% - 16px) no-repeat,
-    radial-gradient(circle at 8px 8px, transparent 5px, #000 5.5px) top left / 16px 8px repeat-x,
-    radial-gradient(circle at 8px 0, transparent 5px, #000 5.5px) bottom left / 16px 8px repeat-x;
-  mask: linear-gradient(#000 0 0) center / 100% calc(100% - 16px) no-repeat,
-    radial-gradient(circle at 8px 8px, transparent 5px, #000 5.5px) top left / 16px 8px repeat-x,
-    radial-gradient(circle at 8px 0, transparent 5px, #000 5.5px) bottom left / 16px 8px repeat-x;
+  background:
+    radial-gradient(circle at 8px 0, var(--background) 5px, transparent 5.5px) top left / 16px 8px repeat-x,
+    radial-gradient(circle at 8px 8px, var(--background) 5px, transparent 5.5px) bottom left / 16px 8px repeat-x,
+    var(--paper);
 }
 @utility receipt-rule {
   border-top: 1.5px dashed color-mix(in oklab, var(--ink) 55%, transparent);
@@ -198,5 +194,5 @@
 @media print {
   body { background: none; }
   .no-print { display: none !important; }
-  .print-area { -webkit-mask: none; mask: none; margin: 0 auto; }
+  .print-area { margin: 0 auto; }
 }

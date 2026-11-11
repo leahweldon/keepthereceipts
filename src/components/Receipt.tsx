@@ -31,7 +31,7 @@ export const Receipt = forwardRef<HTMLDivElement, { wins: Win[]; rangeLabel: str
       <p className="flex justify-between font-semibold tracking-widest"><span>TOTAL:</span><span>{wins.length} WINS</span></p>
       <div className="receipt-rule my-4" />
       <p className="text-center tracking-widest">THANK YOU FOR SHOPPING<br />AT YOUR CAREER</p>
-      <p aria-hidden className="mt-4 text-center text-lg tracking-[0.3em] opacity-70">|||| ||| | |||| || |||</p>
+      <p aria-hidden className="mt-4 text-center text-lg tracking-[0.2em] whitespace-nowrap opacity-70">||| || |||| |</p>
     </div>
   );
 });
