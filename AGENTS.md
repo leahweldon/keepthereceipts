@@ -30,5 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Frontend-only: all win data lives in localStorage via `src/lib/store.ts` (the only module that touches storage) — keeps the schema check and versioning in one place.
-- Components read wins through `useWins()` (useSyncExternalStore) so SSR renders empty and hydration stays consistent.
+- Lovable Cloud is the source of truth for wins, tabs and stamps; all Cloud reads/writes go through `src/lib/wins-api.ts` — one place for row mapping and RLS-aware queries.
+- `src/lib/store.ts` (localStorage) is only for the legacy browser roll that gets imported on first sign-in; components read the account roll via `useRoll()` (sample data when signed out).
+- Auth state comes from `useAuth()` in `src/lib/auth-store.ts` (the single onAuthStateChange listener) so SSR renders a neutral loading state.
+- Social actions (create/join tab, steal) run as SECURITY DEFINER RPCs that take the user only from auth.uid() — never trust a client-supplied user id.
