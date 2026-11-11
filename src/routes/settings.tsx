@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { clearAll, exportJson, importJson, load, mergeWins, save } from "@/lib/store";
+import { clearAll, exportJson, importJson, load, parseStore, mergeWins, save } from "@/lib/store";
 import { makeSampleWins } from "@/lib/sample-data";
 import { useWins } from "@/hooks/use-wins";
 import { Button } from "@/components/ui/button";
@@ -48,7 +48,8 @@ function Settings() {
     if (!f) return;
     const text = await f.text();
     // validate first without writing
-    const check = importJson.length && (() => { try { const p = JSON.parse(text); return p && p.version === 1 && Array.isArray(p.wins); } catch { return false; } })();
+    let check = false;
+    try { check = parseStore(JSON.parse(text)) !== null; } catch { check = false; }
     if (!check) { toast.error("That file doesn't look like a Receipts export."); return; }
     setPending(text);
     if (fileRef.current) fileRef.current.value = "";
