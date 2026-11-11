@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useNavigate,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -14,6 +15,7 @@ import { SiteHeader } from "../components/SiteHeader";
 import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { takeRedirect, useAuth } from "../lib/auth-store";
 
 function NotFoundComponent() {
   return (
@@ -123,6 +125,19 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { ready, user } = useAuth();
+  const router = useRouter();
+  const navigate = useNavigate();
+  const uid = user?.id;
+  useEffect(() => {
+    if (!ready) return;
+    void router.invalidate();
+    if (uid) {
+      void queryClient.invalidateQueries();
+      const next = takeRedirect();
+      if (next) void navigate({ to: next, replace: true });
+    }
+  }, [ready, uid, router, queryClient, navigate]);
 
   return (
     <QueryClientProvider client={queryClient}>

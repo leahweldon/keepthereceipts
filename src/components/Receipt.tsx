@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import type { Win } from "@/lib/types";
 import { groupForReceipt } from "@/lib/receipt-format";
+import { InkStamp } from "./Stamps";
 
 export const Receipt = forwardRef<HTMLDivElement, { wins: Win[]; rangeLabel: string }>(function Receipt({ wins, rangeLabel }, ref) {
   const groups = groupForReceipt(wins);
@@ -19,7 +20,7 @@ export const Receipt = forwardRef<HTMLDivElement, { wins: Win[]; rangeLabel: str
           <ul>
             {g.wins.map((w) => (
               <li key={w.id} className="flex items-baseline gap-1">
-                <span className="min-w-0 break-words">{w.title}</span>
+                <span className="min-w-0 break-words">{w.title}{w.kind === "refund" && <InkStamp className="ml-2">Refund</InkStamp>}</span>
                 <span aria-hidden className="mx-1 min-w-4 flex-1 overflow-hidden whitespace-nowrap opacity-50">{".".repeat(80)}</span>
                 <span className="shrink-0" aria-label={`size ${w.size}`}>{"★".repeat(w.size)}</span>
               </li>

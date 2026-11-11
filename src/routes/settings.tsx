@@ -1,9 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { clearAll, exportJson, importJson, load, parseStore, mergeWins, save } from "@/lib/store";
+import { Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { exportJson, parseStore } from "@/lib/store";
 import { makeSampleWins } from "@/lib/sample-data";
-import { useWins } from "@/hooks/use-wins";
+import { useRoll } from "@/hooks/use-roll";
+import { deleteAllMine, insertPrivate } from "@/lib/wins-api";
+import { LoadingPanel } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { today } from "@/lib/stats";
@@ -32,14 +36,21 @@ function Row({ title, desc, children }: { title: string; desc: string; children:
 }
 
 function Settings() {
-  const wins = useWins();
+  const roll = useRoll();
+  const wins = roll.wins;
+  const uid = roll.userId;
+  const qc = useQueryClient();
+  const refresh = () => qc.invalidateQueries({ queryKey: ["wins"] });
+  const guard = async (fn: () => Promise<void>, ok: string) => {
+    try { await fn(); await refresh(); toast.success(ok); } catch (e) { toast.error(e instanceof Error ? e.message : "Something went wrong"); }
+  };
   const fileRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const btn = "font-mono uppercase text-xs tracking-wider";
 
   const doExport = () => {
-    const blob = new Blob([exportJson()], { type: "application/json" });
+    const blob = new Blob([exportJson({ version: 1, wins })], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = `receipts-${today()}.json`; a.click();
     URL.revokeObjectURL(a.href);
@@ -54,19 +65,29 @@ function Settings() {
     setPending(text);
     if (fileRef.current) fileRef.current.value = "";
   };
-  const apply = (mode: "merge" | "replace") => {
-    if (!pending) return;
-    const r = importJson(pending, mode);
-    if (r.ok) toast.success(`Imported ${r.count} wins (${mode})`); else toast.error(r.error);
+  const apply = async (mode: "merge" | "replace") => {
+    if (!pending || !uid) return;
+    const store = parseStore(JSON.parse(pending));
     setPending(null);
+    if (!store) return void toast.error("That file doesn't look like a Receipts export.");
+    await guard(async () => { if (mode === "replace") await deleteAllMine(uid); await insertPrivate(store.wins, uid); }, `Imported ${store.wins.length} wins as private (${mode})`);
   };
+
+  if (roll.status === "loading") return <LoadingPanel />;
+  if (!uid) return (
+    <div className="panel p-8 text-center">
+      <p className="font-headline text-3xl">Sign in to manage your roll</p>
+      <p className="mt-2 text-sm text-muted-foreground">Export, import and clearing work on your own account.</p>
+      <Button asChild className={`${btn} mt-5`}><Link to="/auth" search={{ redirect: "/settings" }}>Sign in</Link></Button>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
       <header>
         <p className="label-mono text-mint">Settings</p>
         <h1 className="font-headline mt-2 text-5xl sm:text-6xl">Your data</h1>
-        <p className="mt-3 text-muted-foreground">{wins.length} wins stored in this browser only.</p>
+        <p className="mt-3 text-muted-foreground">{wins.length} items in your account. Everything is private unless you share it to your tabs.</p>
       </header>
       <Row title="Export" desc="Download everything as a JSON file — your backup.">
         <Button variant="outline" className={btn} onClick={doExport}>Export JSON</Button>
@@ -84,13 +105,13 @@ function Settings() {
         )}
       </Row>
       <Row title="Sample data" desc="Add 20 example wins from a junior engineer's last six months.">
-        <Button variant="outline" className={btn} onClick={() => { save({ version: 1, wins: mergeWins(load().wins, makeSampleWins()) }); toast.success("Sample data loaded"); }}>Load sample data</Button>
+        <Button variant="outline" className={btn} onClick={() => guard(() => insertPrivate(makeSampleWins(), uid), "Sample data loaded")}>Load sample data</Button>
       </Row>
-      <Row title="Clear all" desc="Delete every win from this browser. Export first if you want a copy.">
+      <Row title="Clear all" desc="Delete every item from your account. Export first if you want a copy.">
         <Button variant="outline" className={`${btn} text-destructive`} onClick={() => setConfirmClear(true)}>Clear all</Button>
       </Row>
       <ConfirmDialog open={confirmClear} onOpenChange={setConfirmClear} title="Clear everything?" description={`All ${wins.length} wins will be deleted. This can't be undone.`}
-        confirmLabel="Clear all" onConfirm={() => { clearAll(); toast("All wins cleared"); }} />
+        confirmLabel="Clear all" onConfirm={() => guard(() => deleteAllMine(uid), "All items cleared")} />
     </div>
   );
 }

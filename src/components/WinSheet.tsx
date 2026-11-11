@@ -6,20 +6,22 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { TAGS, TITLE_MAX, type Size, type Tag, type Win } from "@/lib/types";
-import { deleteWin, newId, upsertWin } from "@/lib/store";
+import { TAGS, TITLE_MAX, type Kind, type Size, type Tag, type Win } from "@/lib/types";
+import { newId } from "@/lib/store";
+import { Switch } from "@/components/ui/switch";
 import { today } from "@/lib/stats";
 import { TagChip } from "./TagChip";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { cn } from "@/lib/utils";
 
-type Props = { open: boolean; onOpenChange: (o: boolean) => void; win?: Win | null; onSaved?: (id: string) => void };
+export type WinActions = { save: (w: Win, isNew: boolean) => Promise<void>; remove: (id: string) => Promise<void> };
+type Props = { open: boolean; onOpenChange: (o: boolean) => void; win?: Win | null; onSaved?: (id: string) => void; actions: WinActions };
 
-export function WinSheet({ open, onOpenChange, win, onSaved }: Props) {
+export function WinSheet({ open, onOpenChange, win, onSaved, actions }: Props) {
   const isMobile = useIsMobile();
   const title = win ? "Edit receipt" : "Log a win";
   const desc = "What did you do? Keep it short — you can add detail below.";
-  const body = <WinForm key={win?.id ?? "new" + String(open)} win={win} onDone={(id) => { onOpenChange(false); if (id) onSaved?.(id); }} />;
+  const body = <WinForm key={win?.id ?? "new" + String(open)} win={win} actions={actions} onDone={(id) => { onOpenChange(false); if (id) onSaved?.(id); }} />;
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
@@ -58,7 +60,7 @@ function Field({ label, htmlFor, children, hint }: { label: string; htmlFor?: st
   );
 }
 
-function WinForm({ win, onDone }: { win?: Win | null | undefined; onDone: (id?: string) => void }) {
+function WinForm({ win, onDone, actions }: { win?: Win | null | undefined; onDone: (id?: string) => void; actions: WinActions }) {
   const [t, setT] = useState(win?.title ?? "");
   const [date, setDate] = useState(win?.date ?? today());
   const [tags, setTags] = useState<Tag[]>(win?.tags ?? []);
@@ -68,28 +70,50 @@ function WinForm({ win, onDone }: { win?: Win | null | undefined; onDone: (id?: 
   const [link, setLink] = useState(win?.link ?? "");
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [kind, setKind] = useState<Kind>(win?.kind ?? "win");
+  const [shared, setShared] = useState(win?.visibility === "shared");
+  const [busy, setBusy] = useState(false);
+  const kinds: Kind[] = win?.kind === "to_try" ? ["to_try", "win", "refund"] : ["win", "refund"];
 
   useEffect(() => setError(""), [t, tags]);
 
-  const submit = (e?: FormEvent) => {
+  const submit = async (e?: FormEvent) => {
     e?.preventDefault();
+    if (busy) return;
     if (!t.trim()) return setError("Give it a title.");
     if (!tags.length) return setError("Pick at least one tag.");
     const id = win?.id ?? newId();
-    upsertWin({
-      id, date, title: t.trim().slice(0, TITLE_MAX), tags, size,
-      impact: impact.trim() || undefined, who: who.trim() || undefined, link: link.trim() || undefined,
-      createdAt: win?.createdAt ?? new Date().toISOString(),
-    });
-    toast.success(win ? "Receipt updated" : "Receipt logged");
-    onDone(id);
+    setBusy(true);
+    try {
+      await actions.save({
+        id, date, title: t.trim().slice(0, TITLE_MAX), tags, size,
+        impact: impact.trim() || undefined, who: who.trim() || undefined, link: link.trim() || undefined,
+        createdAt: win?.createdAt ?? new Date().toISOString(),
+        kind, visibility: kind !== "to_try" && shared ? "shared" : "private",
+      }, !win);
+      toast.success(win ? "Receipt updated" : "Receipt logged");
+      onDone(id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't save. Try again.");
+    } finally {
+      setBusy(false);
+    }
   };
   const onKey = (e: KeyboardEvent) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") submit();
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") void submit();
   };
 
   return (
     <form onSubmit={submit} onKeyDown={onKey} className="space-y-4">
+      <div role="radiogroup" aria-label="Item type" className="flex gap-1">
+        {kinds.map((k) => (
+          <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
+            className={cn("h-8 flex-1 rounded-md border font-mono text-xs uppercase tracking-wider transition-colors",
+              kind === k ? "border-mint/60 bg-mint/15 text-mint" : "border-border text-muted-foreground hover:text-foreground")}>
+            {k === "to_try" ? "To try" : k}
+          </button>
+        ))}
+      </div>
       <Field label="Title" htmlFor="w-title" hint={`${t.length}/${TITLE_MAX}`}>
         <Input id="w-title" autoFocus maxLength={TITLE_MAX} value={t} onChange={(e) => setT(e.target.value)} placeholder="Shipped the new onboarding flow" />
       </Field>
@@ -118,8 +142,8 @@ function WinForm({ win, onDone }: { win?: Win | null | undefined; onDone: (id?: 
           ))}
         </div>
       </fieldset>
-      <Field label="Impact (optional)" htmlFor="w-impact">
-        <Textarea id="w-impact" rows={2} value={impact} onChange={(e) => setImpact(e.target.value)} placeholder="Cut load time by 40%" />
+      <Field label={kind === "refund" ? "Learned (optional)" : "Impact (optional)"} htmlFor="w-impact">
+        <Textarea id="w-impact" rows={2} value={impact} onChange={(e) => setImpact(e.target.value)} placeholder={kind === "refund" ? "Next time I'd ship behind a flag" : "Cut load time by 40%"} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Who (optional)" htmlFor="w-who">
@@ -129,16 +153,28 @@ function WinForm({ win, onDone }: { win?: Win | null | undefined; onDone: (id?: 
           <Input id="w-link" type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" />
         </Field>
       </div>
+      {kind !== "to_try" && (
+        <div className="space-y-1">
+          <label className="flex items-center justify-between gap-3">
+            <span className="label-mono">Share to my tabs</span>
+            <Switch checked={shared} onCheckedChange={setShared} aria-label="Share to my tabs" />
+          </label>
+          <p className="label-mono text-muted-foreground normal-case">Visible to everyone in your tabs.</p>
+        </div>
+      )}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex items-center justify-between gap-2 pt-2">
         {win ? (
           <Button type="button" variant="ghost" className="font-mono uppercase text-xs text-destructive" onClick={() => setConfirm(true)}>Delete</Button>
         ) : <span className="label-mono text-muted-foreground hidden sm:inline">⌘/Ctrl + Enter</span>}
-        <Button type="submit" className="font-mono uppercase text-xs tracking-wider">Save receipt</Button>
+        <Button type="submit" disabled={busy} className="font-mono uppercase text-xs tracking-wider">{busy ? "Saving…" : "Save receipt"}</Button>
       </div>
       {win && (
         <ConfirmDialog open={confirm} onOpenChange={setConfirm} title="Delete this win?" description={`"${win.title}" will be removed from your diary.`}
-          confirmLabel="Delete" onConfirm={() => { deleteWin(win.id); toast("Receipt deleted"); onDone(); }} />
+          confirmLabel="Delete" onConfirm={async () => {
+            try { await actions.remove(win.id); toast("Receipt deleted"); onDone(); }
+            catch (err) { toast.error(err instanceof Error ? err.message : "Couldn't delete"); }
+          }} />
       )}
     </form>
   );

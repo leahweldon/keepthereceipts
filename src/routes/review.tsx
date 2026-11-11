@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { useWins } from "@/hooks/use-wins";
+import { useRoll } from "@/hooks/use-roll";
+import { isWinItem } from "@/lib/types";
+import { LoadingPanel } from "@/components/States";
 import { fmtLong, inRange, rangeFor, today, type RangeKey } from "@/lib/stats";
 import { toMarkdown, toPlainText } from "@/lib/receipt-format";
 import { Receipt } from "@/components/Receipt";
@@ -31,7 +33,8 @@ const RANGES: { key: RangeKey; label: string }[] = [
 ];
 
 function Review() {
-  const wins = useWins();
+  const roll = useRoll();
+  const wins = roll.wins.filter(isWinItem);
   const [key, setKey] = useState<RangeKey>("quarter");
   const [custom, setCustom] = useState(() => rangeFor("quarter", new Date()));
   const ref = useRef<HTMLDivElement>(null);
@@ -85,7 +88,8 @@ function Review() {
           <Button className={btn} onClick={() => window.print()}>Print</Button>
         </div>
       </div>
-      <Receipt ref={ref} wins={selected} rangeLabel={label} />
+      {roll.status === "demo" && <p className="no-print label-mono text-muted-foreground">Demo receipt from sample data — sign in to print your own.</p>}
+      {roll.status === "loading" ? <LoadingPanel /> : <Receipt ref={ref} wins={selected} rangeLabel={label} />}
     </div>
   );
 }
