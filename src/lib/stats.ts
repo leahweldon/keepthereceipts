@@ -4,7 +4,7 @@ import { TAGS } from "./types";
 export const toISO = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const parseISO = (s: string) => {
-  const [y, m, d] = s.split("-").map(Number);
+  const [y = 1970, m = 1, d = 1] = s.split("-").map(Number);
   return new Date(y, m - 1, d);
 };
 export const today = () => toISO(new Date());
@@ -29,12 +29,13 @@ export function weekBuckets(wins: Win[], now: Date, n = 13) {
     s.setDate(s.getDate() - (n - 1 - i) * 7);
     return { start: s, count: 0 };
   });
-  const first = buckets[0].start.getTime();
+  const first = buckets[0]!.start.getTime();
   wins.forEach((w) => {
     const t = weekStart(parseISO(w.date)).getTime();
     if (t < first) return;
     const idx = Math.round((t - first) / (7 * 864e5));
-    if (idx >= 0 && idx < n) buckets[idx].count++;
+    const bucket = buckets[idx];
+    if (bucket) bucket.count++;
   });
   return buckets;
 }
