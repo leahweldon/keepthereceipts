@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Frontend-only: all win data lives in localStorage via `src/lib/store.ts` (the only module that touches storage) — keeps the schema check and versioning in one place.
+- Components read wins through `useWins()` (useSyncExternalStore) so SSR renders empty and hydration stays consistent.
