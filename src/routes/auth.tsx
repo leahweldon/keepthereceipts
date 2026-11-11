@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { redirect?: string | undefined } => ({ redirect: safePath(s.redirect) ?? undefined }),
+  validateSearch: (s: Record<string, unknown>): { redirect?: string | undefined } => ({ redirect: safePath(s['redirect']) ?? undefined }),
   head: () => ({
     meta: [
       { title: "Sign in — Receipts" },
