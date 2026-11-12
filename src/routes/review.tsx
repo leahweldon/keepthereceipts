@@ -78,8 +78,7 @@ function Review() {
           <Button onClick={() => window.print()}>Print</Button>
         </div>
       </div>
-      {roll.status === "demo" && <Perf className="no-print" />
-      <p className="no-print label-mono text-center text-red">Demo receipt from sample data — sign in to print your own.</p>}
+      {roll.status === "demo" && <p className="no-print label-mono text-center text-red">Demo receipt from sample data — sign in to print your own.</p>}
       {roll.status === "loading" ? <LoadingPanel /> : <Receipt ref={ref} wins={selected} rangeLabel={label} />}
     </div>
   );
