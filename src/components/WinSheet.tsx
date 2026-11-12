@@ -8,27 +8,26 @@ import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { TAGS, TITLE_MAX, type Kind, type Size, type Tag, type Win } from "@/lib/types";
 import { newId } from "@/lib/store";
-import { Switch } from "@/components/ui/switch";
 import { today } from "@/lib/stats";
-import { TagChip } from "./TagChip";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { cn } from "@/lib/utils";
+import { Perf, TextToggle } from "./Paper";
 
 export type WinActions = { save: (w: Win, isNew: boolean) => Promise<void>; remove: (id: string) => Promise<void> };
 type Props = { open: boolean; onOpenChange: (o: boolean) => void; win?: Win | null; onSaved?: (id: string) => void; actions: WinActions };
 
 export function WinSheet({ open, onOpenChange, win, onSaved, actions }: Props) {
   const isMobile = useIsMobile();
-  const title = win ? "Edit receipt" : "Log a win";
-  const desc = "What did you do? Keep it short — you can add detail below.";
+  const title = win ? "Edit item" : "Add item";
+  const desc = "What did you do? Keep it short.";
   const body = <WinForm key={win?.id ?? "new" + String(open)} win={win} actions={actions} onDone={(id) => { onOpenChange(false); if (id) onSaved?.(id); }} />;
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent className="max-h-[92vh]">
-          <DrawerHeader className="text-left">
-            <DrawerTitle className="font-headline text-3xl">{title}</DrawerTitle>
-            <DrawerDescription>{desc}</DrawerDescription>
+        <DrawerContent className="zigzag max-h-[92vh] border-0 bg-sheet pt-6">
+          <DrawerHeader className="text-center">
+            <DrawerTitle className="label-mono text-base font-bold">{title}</DrawerTitle>
+            <DrawerDescription className="label-mono">{desc}</DrawerDescription>
           </DrawerHeader>
           <div className="overflow-y-auto px-4 pb-6">{body}</div>
         </DrawerContent>
@@ -37,10 +36,10 @@ export function WinSheet({ open, onOpenChange, win, onSaved, actions }: Props) {
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="font-headline text-3xl">{title}</DialogTitle>
-          <DialogDescription>{desc}</DialogDescription>
+      <DialogContent className="zigzag max-h-[92vh] max-w-lg overflow-y-auto rounded-none border-0 bg-sheet px-8 shadow-none sm:rounded-none">
+        <DialogHeader className="text-center sm:text-center">
+          <DialogTitle className="label-mono text-base font-bold">{title}</DialogTitle>
+          <DialogDescription className="label-mono">{desc}</DialogDescription>
         </DialogHeader>
         {body}
       </DialogContent>
@@ -105,40 +104,37 @@ function WinForm({ win, onDone, actions }: { win?: Win | null | undefined; onDon
 
   return (
     <form onSubmit={submit} onKeyDown={onKey} className="space-y-4">
-      <div role="radiogroup" aria-label="Item type" className="flex gap-1">
+      <div role="radiogroup" aria-label="Item type" className="grid grid-flow-col rounded-[4px] border-[1.5px] border-foreground">
         {kinds.map((k) => (
           <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
-            className={cn("h-8 flex-1 rounded-md border font-mono text-xs uppercase tracking-wider transition-colors",
-              kind === k ? "border-mint/60 bg-mint/15 text-mint" : "border-border text-muted-foreground hover:text-foreground")}>
+            className={cn("h-9 font-mono text-xs uppercase tracking-[0.06em] transition-colors",
+              kind === k ? "bg-foreground text-background" : "hover:text-red")}>
             {k === "to_try" ? "To try" : k}
           </button>
         ))}
       </div>
       <Field label="Title" htmlFor="w-title" hint={`${t.length}/${TITLE_MAX}`}>
-        <Input id="w-title" autoFocus maxLength={TITLE_MAX} value={t} onChange={(e) => setT(e.target.value)} placeholder="Shipped the new onboarding flow" />
+        <Input id="w-title" autoFocus maxLength={TITLE_MAX} value={t} onChange={(e) => setT(e.target.value)} placeholder="Shipped the new onboarding flow" className="h-11 font-serif text-[19px]" />
       </Field>
       <div className="grid grid-cols-2 gap-4">
         <Field label="Date" htmlFor="w-date">
-          <Input id="w-date" type="date" value={date} max={today()} onChange={(e) => e.target.value && setDate(e.target.value)} className="font-mono" />
+          <Input id="w-date" type="date" value={date} max={today()} onChange={(e) => e.target.value && setDate(e.target.value)} className="font-mono text-sm" />
         </Field>
         <fieldset className="space-y-1.5">
           <legend className="label-mono text-muted-foreground mb-1.5">Size</legend>
           <div className="flex gap-1" role="radiogroup" aria-label="Size">
             {([1, 2, 3, 4, 5] as Size[]).map((n) => (
-              <button key={n} type="button" role="radio" aria-checked={size === n} onClick={() => setSize(n)}
-                className={cn("h-9 flex-1 rounded-md border font-mono text-sm transition-colors",
-                  n <= size ? "border-mint/60 bg-mint/15 text-mint" : "border-border text-muted-foreground hover:text-foreground")}>
-                {n}
-              </button>
+              <button key={n} type="button" role="radio" aria-checked={size === n} aria-label={`Size ${n}`} onClick={() => setSize(n)}
+                className={cn("text-2xl leading-none transition-colors", n <= size ? "text-red" : "text-rule hover:text-red")}>★</button>
             ))}
           </div>
         </fieldset>
       </div>
       <fieldset>
         <legend className="label-mono text-muted-foreground mb-1.5">Tags</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
           {TAGS.map((tag) => (
-            <TagChip key={tag} tag={tag} pressed={tags.includes(tag)} onClick={() => setTags((p) => (p.includes(tag) ? p.filter((x) => x !== tag) : [...p, tag]))} />
+            <TextToggle key={tag} on={tags.includes(tag)} onClick={() => setTags((p) => (p.includes(tag) ? p.filter((x) => x !== tag) : [...p, tag]))}>{tag}</TextToggle>
           ))}
         </div>
       </fieldset>
@@ -155,19 +151,20 @@ function WinForm({ win, onDone, actions }: { win?: Win | null | undefined; onDon
       </div>
       {kind !== "to_try" && (
         <div className="space-y-1">
-          <label className="flex items-center justify-between gap-3">
+          <label className="flex cursor-pointer items-center gap-3">
+            <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} className="size-4 accent-[var(--ink)]" />
             <span className="label-mono">Share to my tabs</span>
-            <Switch checked={shared} onCheckedChange={setShared} aria-label="Share to my tabs" />
           </label>
-          <p className="label-mono text-muted-foreground normal-case">Visible to everyone in your tabs.</p>
+          <p className="label-mono pl-7 text-muted-foreground normal-case">Visible to everyone in your tabs.</p>
         </div>
       )}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <div className="flex items-center justify-between gap-2 pt-2">
+      {error && <p role="alert" className="label-mono text-red">{error}</p>}
+      <Perf className="my-4" />
+      <div className="flex items-center justify-between gap-2">
         {win ? (
-          <Button type="button" variant="ghost" className="font-mono uppercase text-xs text-destructive" onClick={() => setConfirm(true)}>Delete</Button>
+          <Button type="button" variant="ghost" className="text-red" onClick={() => setConfirm(true)}>Delete</Button>
         ) : <span className="label-mono text-muted-foreground hidden sm:inline">⌘/Ctrl + Enter</span>}
-        <Button type="submit" disabled={busy} className="font-mono uppercase text-xs tracking-wider">{busy ? "Saving…" : "Save receipt"}</Button>
+        <Button type="submit" disabled={busy} >{busy ? "Saving…" : "Save item"}</Button>
       </div>
       {win && (
         <ConfirmDialog open={confirm} onOpenChange={setConfirm} title="Delete this win?" description={`"${win.title}" will be removed from your diary.`}
