@@ -1,41 +1,25 @@
 import type { Win } from "@/lib/types";
-import { biggestTag, longestStreak, quarterStart, toISO, weekBuckets } from "@/lib/stats";
+import { biggestTag, longestStreak, quarterStart, toISO } from "@/lib/stats";
 
 export function StatsCard({ wins }: { wins: Win[] }) {
   const now = new Date();
-  const qFrom = toISO(quarterStart(now));
-  const mFrom = toISO(new Date(now.getFullYear(), now.getMonth(), 1));
-  const quarter = wins.filter((w) => w.date >= qFrom).length;
-  const month = wins.filter((w) => w.date >= mFrom).length;
-  const buckets = weekBuckets(wins, now);
-  const max = Math.max(1, ...buckets.map((b) => b.count));
+  const q = Math.floor(now.getMonth() / 3) + 1;
+  const quarter = wins.filter((w) => w.date >= toISO(quarterStart(now))).length;
   const big = biggestTag(wins);
   const streak = longestStreak(wins);
+  const items: [string, React.ReactNode][] = [
+    [`Subtotal Q${q}`, quarter],
+    ["Streak", <>{streak}<span className="text-2xl"> wk</span></>],
+    ["Top item", <span className="italic text-red">{big ?? "—"}</span>],
+  ];
   return (
-    <section className="panel p-5" aria-labelledby="stats-h">
-      <h2 id="stats-h" className="label-mono text-muted-foreground">This quarter</h2>
-      <p className="mt-2 flex items-baseline gap-3">
-        <span className="font-headline text-6xl">{quarter}</span>
-        <span className="label-mono text-muted-foreground">receipts</span>
-      </p>
-      <div className="mt-4">
-        <div className="flex gap-1" role="img" aria-label={`Last 13 weeks: ${buckets.map((b) => b.count).join(", ")} wins`}>
-          {buckets.map((b, i) => (
-            <span key={i} title={`Week of ${b.start.toLocaleDateString("en-GB")}: ${b.count}`}
-              className="h-7 flex-1 rounded-sm border border-border"
-              style={{ backgroundColor: b.count ? `color-mix(in oklab, var(--mint) ${20 + (b.count / max) * 80}%, transparent)` : undefined }} />
-          ))}
+    <dl className="grid grid-cols-3 gap-4 text-center" aria-label="Stats">
+      {items.map(([k, v]) => (
+        <div key={k} className="flex flex-col-reverse items-center gap-1">
+          <dt className="label-mono text-muted-foreground">{k}</dt>
+          <dd className="font-serif text-[2.6rem] leading-none">{v}</dd>
         </div>
-        <div className="mt-1 flex justify-between label-mono text-[0.6rem] text-muted-foreground"><span>13 wks ago</span><span>now</span></div>
-      </div>
-      <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-border pt-4">
-        {[["This month", String(month)], ["Biggest tag", big ?? "—"], ["Longest streak", `${streak} wk`]].map(([k, v]) => (
-          <div key={k}>
-            <dt className="label-mono text-[0.6rem] text-muted-foreground">{k}</dt>
-            <dd className="mt-1 font-mono text-lg uppercase">{v}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+      ))}
+    </dl>
   );
 }
