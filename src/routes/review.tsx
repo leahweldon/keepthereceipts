@@ -55,10 +55,10 @@ function Review() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="no-print"><PageHead>Print your <em>review.</em></PageHead></div>
+    <div className="mx-auto max-w-[600px] space-y-6">
+      <div className="no-print"><PageHead align="center">Print your <em>review.</em></PageHead></div>
       <div className="no-print space-y-4">
-        <div role="radiogroup" aria-label="Date range" className="flex flex-wrap justify-center gap-x-5 gap-y-1">
+        <div role="radiogroup" aria-label="Date range" className="flex flex-wrap justify-center gap-1.5">
           {RANGES.map((r) => <TextToggle key={r.key} role="radio" on={key === r.key} onClick={() => setKey(r.key)}>{r.label}</TextToggle>)}
         </div>
         {key === "custom" && (

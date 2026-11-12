@@ -48,16 +48,16 @@ function TabPage() {
   const total = byPerson.reduce((n, g) => n + g.wins.length, 0);
 
   return (
-    <div>
-      <div className="flex items-center justify-between">
-        <button type="button" className="label-mono hover:text-red" aria-label="Previous week" onClick={() => setFrom(shiftWeek(from, -1))}>← Prev</button>
-        <Link to="/tabs" className="label-mono text-muted-foreground hover:text-red">All tabs</Link>
-        <button type="button" className="label-mono hover:text-red disabled:opacity-30 disabled:hover:text-foreground" aria-label="Next week" disabled={wk.current} onClick={() => setFrom(shiftWeek(from, 1))}>Next →</button>
+    <div className="mx-auto max-w-[460px]">
+      <div className="flex items-center justify-between gap-2">
+        <Button size="sm" variant="outline" aria-label="Previous week" onClick={() => setFrom(shiftWeek(from, -1))}>← Prev</Button>
+        <Link to="/tabs" className="text-[13px] text-muted-foreground hover:text-red">All tabs</Link>
+        <Button size="sm" variant="outline" aria-label="Next week" disabled={wk.current} onClick={() => setFrom(shiftWeek(from, 1))}>Next →</Button>
       </div>
-      <div className="zigzag mt-4 px-6 sm:px-10">
+      <div className="zigzag mt-5 px-6 sm:px-8">
         <header className="text-center">
-          <p className="font-mono text-sm font-bold tracking-[0.06em] break-words">TAB: {tab.name.toUpperCase()}</p>
-          <p className="label-mono mt-1 text-muted-foreground">Week {wk.week} · {ddmm(wk.from)} – {ddmm(wk.to)}</p>
+          <p className="text-[13px] font-semibold tracking-[0.08em] break-words">TAB: {tab.name.toUpperCase()}</p>
+          <p className="label-mono mt-1 text-muted-foreground">Week {wk.week} · {ddmm(wk.from)} – {ddmm(wk.to)} · {members.length} {members.length === 1 ? "person" : "people"}</p>
         </header>
         <Perf />
         {w.isError ? <p className="label-mono text-center text-red">Paper jam — {w.error.message}</p>
@@ -65,17 +65,17 @@ function TabPage() {
           : byPerson.length === 0 ? <p className="label-mono text-center">No items this week</p>
           : byPerson.map((g) => <PersonBlock key={g.person.id} person={g.person} wins={g.wins} uid={uid} data={w.data} />)}
         <Perf />
-        <div className="flex items-baseline gap-3 font-mono text-sm font-bold tracking-[0.06em]">
+        <div className="flex items-baseline gap-3 text-[12px] font-semibold tracking-[0.08em]">
           <span>SUBTOTAL</span><span aria-hidden className="leader" /><span className="text-right">{tabSubtotal(total, byPerson.length)}</span>
         </div>
         <Perf />
         <div className="text-center">
-          {wk.closed ? <InkStamp className="px-3 py-1 text-2xl">Closed · Paid</InkStamp> : <p className="label-mono text-muted-foreground">Tab closes Sunday 23:59</p>}
+          {wk.closed ? <InkStamp className="px-3 py-1 text-xl">Closed · Paid</InkStamp> : <p className="label-mono text-muted-foreground">Tab closes Sunday 23:59</p>}
         </div>
       </div>
-      <section className="mt-10" aria-labelledby="members-h">
+      <section className="panel mt-8 p-5" aria-labelledby="members-h">
         <h2 id="members-h" className="label-mono mb-2 text-muted-foreground">At this tab · {members.length}</h2>
-        <ul className="mb-4">
+        <ul className="mb-4 space-y-0.5 text-[13px]">
           {members.map((m) => <li key={m.id}>{m.display_name}{m.id === uid && <span className="text-muted-foreground"> (you)</span>}</li>)}
         </ul>
         <Button variant="outline" onClick={() => copyInvite(tab.invite_code)}>Copy invite link</Button>
@@ -88,11 +88,11 @@ function PersonBlock({ person, wins, uid, data }: { person: Profile; wins: Win[]
   const own = person.id === uid;
   return (
     <section className="mb-6">
-      <h3 className="label-mono mb-1 font-bold">{person.display_name}{own && " (you)"}</h3>
+      <h3 className="label-mono mb-1 font-semibold">{person.display_name}{own && " (you)"}</h3>
       <ul>
         {wins.map((w) => (
           <li key={w.id} className="py-1.5">
-            <ReceiptLine title={<>{w.title}{w.kind === "refund" && <InkStamp className="ml-2 align-middle">Refund</InkStamp>}</>} right={<Stars n={w.size} />} />
+            <ReceiptLine title={<>{w.title}{w.kind === "refund" && <span className="chip chip-refund ml-2 align-middle">refund</span>}</>} right={<Stars n={w.size} />} />
             {own ? <StampedBy winId={w.id} stamps={data.stamps} names={data.names} /> : <StampRow winId={w.id} userId={uid} stamps={data.stamps} />}
           </li>
         ))}

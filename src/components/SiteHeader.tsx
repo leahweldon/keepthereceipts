@@ -1,19 +1,31 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-store";
 import { toggleTheme } from "@/lib/theme";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const NAV = [
-  { to: "/", label: "diary" },
-  { to: "/tabs", label: "tabs" },
-  { to: "/review", label: "review" },
-  { to: "/about", label: "about" },
+  { to: "/", label: "Diary" },
+  { to: "/tabs", label: "Tabs" },
+  { to: "/review", label: "Review" },
+  { to: "/about", label: "About" },
 ] as const;
 
-const linkCls = "label-mono text-muted-foreground hover:text-red underline-offset-[6px] decoration-2 data-[status=active]:text-foreground data-[status=active]:underline data-[status=active]:decoration-red";
+const linkCls = "text-[13px] text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-foreground data-[status=active]:font-medium";
+const dublin = () => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Dublin", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+
+function DublinClock() {
+  const [t, setT] = useState<string | null>(null);
+  useEffect(() => { setT(dublin()); const i = setInterval(() => setT(dublin()), 15_000); return () => clearInterval(i); }, []);
+  return (
+    <span className="hidden items-center gap-1.5 sm:inline-flex" title="Dublin time">
+      <span aria-hidden className="size-1.5 rounded-full bg-success" />
+      <time className="font-mono text-[11px] text-muted-foreground">{t ?? "--:--"}</time>
+    </span>
+  );
+}
 
 export function SiteHeader() {
   const { ready, user } = useAuth();
@@ -26,37 +38,35 @@ export function SiteHeader() {
     await supabase.auth.signOut();
     void navigate({ to: "/auth", replace: true });
   };
-  const links = (cls = "") => NAV.map((n, i) => (
-    <li key={n.to} className={cls}>
-      {i > 0 && <span aria-hidden className="mr-3 hidden text-muted-foreground sm:inline">·</span>}
-      <Link to={n.to} activeOptions={{ exact: true }} className={linkCls} onClick={() => setMenu(false)}>{n.label}</Link>
-    </li>
+  const links = () => NAV.map((n) => (
+    <li key={n.to}><Link to={n.to} activeOptions={{ exact: true }} className={linkCls} onClick={() => setMenu(false)}>{n.label}</Link></li>
   ));
   return (
-    <header className="no-print border-b-2 border-dashed border-rule">
-      <div className="mx-auto flex max-w-[960px] items-center justify-between gap-4 px-4 py-4">
-        <Link to="/" className="font-mono text-sm font-bold tracking-[0.06em]">RECEIPTS</Link>
+    <header className="no-print">
+      <div className="mx-auto grid max-w-[1040px] grid-cols-[1fr_auto] items-center gap-4 px-5 py-5 sm:grid-cols-[1fr_auto_1fr]">
+        <Link to="/" className="text-[17px] font-semibold tracking-[-0.03em]">receipts<span className="text-coral">.</span></Link>
         <nav aria-label="Main" className="hidden sm:block">
-          <ul className="flex items-center gap-3">{links()}</ul>
+          <ul className="flex items-center gap-6">{links()}</ul>
         </nav>
-        <div className="flex items-center gap-4">
-          <button type="button" onClick={toggleTheme} aria-label="Toggle dark mode" className="font-mono text-base hover:text-red">◐</button>
-          <button type="button" className="label-mono hover:text-red sm:hidden" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>Menu</button>
+        <div className="flex items-center justify-end gap-4">
+          <DublinClock />
+          <button type="button" onClick={toggleTheme} aria-label="Toggle dark mode" className="text-[15px] text-muted-foreground hover:text-foreground">◐</button>
+          <button type="button" className="text-[13px] sm:hidden" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>Menu</button>
           {ready && (user ? (
             <DropdownMenu>
-              <DropdownMenuTrigger className="label-mono hover:text-red">Account ▾</DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="rounded-[4px] border-[1.5px] border-rule bg-sheet font-mono">
+              <DropdownMenuTrigger className="text-[13px] hover:text-red">Account ▾</DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="rounded-[12px] border-0 bg-sheet shadow-[var(--receipt-shadow)]">
                 <DropdownMenuLabel className="label-mono max-w-56 truncate text-muted-foreground normal-case">{user.email}</DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-rule" />
-                <DropdownMenuItem asChild className="label-mono cursor-pointer focus:text-red"><Link to="/settings">Settings</Link></DropdownMenuItem>
-                <DropdownMenuItem className="label-mono cursor-pointer focus:text-red" onSelect={() => void signOut()}>Sign out</DropdownMenuItem>
+                <DropdownMenuItem asChild className="cursor-pointer text-[13px] focus:text-red"><Link to="/settings">Settings</Link></DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer text-[13px] focus:text-red" onSelect={() => void signOut()}>Sign out</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : <Link to="/auth" search={{ redirect: undefined }} className="label-mono font-bold hover:text-red">Sign in</Link>)}
+          ) : <Link to="/auth" search={{ redirect: undefined }} className="text-[13px] font-medium hover:text-red">Sign in</Link>)}
         </div>
       </div>
       {menu && (
-        <nav aria-label="Main mobile" className="border-t-2 border-dashed border-rule px-4 py-3 sm:hidden">
+        <nav aria-label="Main mobile" className="mx-5 mb-2 rounded-[14px] bg-sheet px-4 py-3 sm:hidden">
           <ul className="flex flex-col gap-2">{links()}</ul>
         </nav>
       )}

@@ -71,10 +71,10 @@ function AuthPage() {
   };
 
   return (
-    <div className="zigzag mx-auto max-w-sm px-6">
+    <div className="mx-auto max-w-sm rounded-[16px] bg-sheet px-7 py-8 shadow-[var(--receipt-shadow)]">
       <header className="text-center">
-        <p className="font-mono text-sm font-bold tracking-[0.06em]">{mode === "in" ? "SIGN IN TO YOUR ROLL" : "START YOUR ROLL"}</p>
-        <p className="label-mono mt-1 text-muted-foreground">Receipts · win diary</p>
+        <h1 className="font-headline text-[28px]">{mode === "in" ? <>Sign in to your <em>roll.</em></> : <>Start your <em>roll.</em></>}</h1>
+        <p className="label-mono mt-2 text-muted-foreground">Receipts · win diary</p>
       </header>
       <Perf />
       {sent ? (

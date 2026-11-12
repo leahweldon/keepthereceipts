@@ -5,7 +5,7 @@ import { addStamp, removeStamp, type Profile, type StampRow } from "@/lib/wins-a
 import { cn } from "@/lib/utils";
 
 export function InkStamp({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <span className={cn("ink-stamp text-[0.65rem]", className)}>{children}</span>;
+  return <span className={cn("ink-stamp text-[10px]", className)}>{children}</span>;
 }
 
 /** Tap-to-toggle stamps on a friend's item. Shows only what you gave — never totals. */
@@ -28,8 +28,8 @@ export function StampRow({ winId, userId, stamps }: { winId: string; userId: str
         return (
           <button key={s.kind} type="button" aria-pressed={on} disabled={m.isPending}
             onClick={() => m.mutate({ kind: s.kind, on: !on })}
-            className={cn("text-[0.65rem] transition-colors disabled:opacity-50",
-              on ? "ink-stamp" : "rounded-[2px] border border-dashed border-rule px-1 font-mono tracking-[0.06em] text-muted-foreground hover:text-red")}>
+            className={cn("text-[10px] transition-colors disabled:opacity-50",
+              on ? "ink-stamp" : "rounded-full bg-paper px-2 py-0.5 font-mono tracking-[0.08em] text-muted-foreground hover:text-red")}>
             {s.label}
           </button>
         );
@@ -41,5 +41,5 @@ export function StampRow({ winId, userId, stamps }: { winId: string; userId: str
 export function StampedBy({ winId, stamps, names }: { winId: string; stamps: StampRow[]; names: Map<string, Profile> }) {
   const who = [...new Set(stamps.filter((s) => s.win_id === winId).map((s) => names.get(s.user_id)?.display_name ?? "someone"))];
   if (!who.length) return null;
-  return <p className="label-mono mt-1 text-muted-foreground normal-case">stamped by {who.join(", ")}</p>;
+  return <span className="label-mono mt-1 block text-muted-foreground normal-case">stamped by {who.join(", ")}</span>;
 }

@@ -8,16 +8,17 @@ export function StatsCard({ wins }: { wins: Win[] }) {
   const big = biggestTag(wins);
   const streak = longestStreak(wins);
   const items: [string, React.ReactNode][] = [
-    [`Subtotal Q${q}`, quarter],
-    ["Streak", <>{streak}<span className="text-2xl"> wk</span></>],
-    ["Top item", <span className="italic text-red">{big ?? "—"}</span>],
+    [`Items Q${q}`, quarter],
+    ["Streak", <>{streak}<span className="text-base text-muted-foreground"> wk</span></>],
+    ["Top tag", <span className="serif-accent">{big ?? "—"}</span>],
+    ["13 weeks", <div id="activity-dots" className="h-[26px] w-full" />],
   ];
   return (
-    <dl className="grid grid-cols-3 gap-4 text-center" aria-label="Stats">
+    <dl className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Stats">
       {items.map(([k, v]) => (
-        <div key={k} className="flex flex-col-reverse items-center gap-1">
+        <div key={k} className="panel flex flex-col-reverse justify-end gap-2 p-4">
+          <dd className="font-headline text-[32px] leading-none">{v}</dd>
           <dt className="label-mono text-muted-foreground">{k}</dt>
-          <dd className="font-serif text-[2.6rem] leading-none">{v}</dd>
         </div>
       ))}
     </dl>

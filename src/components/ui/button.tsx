@@ -5,20 +5,20 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[4px] font-mono text-xs uppercase tracking-[0.06em] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-[13px] font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-foreground text-background hover:text-red",
-        destructive: "border-[1.5px] border-red text-red hover:bg-red hover:text-destructive-foreground",
-        outline: "border-[1.5px] border-foreground bg-transparent text-foreground hover:text-red hover:border-red",
-        secondary: "border-[1.5px] border-foreground bg-transparent text-foreground hover:text-red hover:border-red",
-        ghost: "text-foreground hover:text-red",
-        link: "text-foreground underline underline-offset-4 decoration-red hover:text-red",
+        default: "bg-foreground text-background hover:bg-coral hover:text-on-red",
+        destructive: "border border-coral text-red hover:bg-coral hover:text-destructive-foreground",
+        outline: "border border-rule bg-transparent text-foreground hover:border-coral hover:text-red",
+        secondary: "border border-rule bg-transparent text-foreground hover:border-coral hover:text-red",
+        ghost: "text-foreground hover:bg-sheet/70 hover:text-red",
+        link: "text-foreground underline underline-offset-4 decoration-coral hover:text-red",
       },
       size: {
-        default: "h-10 px-4",
-        sm: "h-8 px-3",
+        default: "h-10 px-5",
+        sm: "h-8 px-4 text-xs",
         lg: "h-11 px-6",
         icon: "h-9 w-9",
       },

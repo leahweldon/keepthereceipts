@@ -12,7 +12,7 @@ import { Diary, WinLine } from "@/components/Diary";
 import { WinSheet, type WinActions } from "@/components/WinSheet";
 import { ImportPrompt } from "@/components/ImportPrompt";
 import { ErrorPanel, LoadingPanel } from "@/components/States";
-import { Perf } from "@/components/Paper";
+import { TabPreview } from "@/components/TabPreview";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -70,54 +70,52 @@ function Index() {
   const loadSample = async () => { if (uid) { await insertPrivate(makeSampleWins(), uid); await qc.invalidateQueries({ queryKey: ["wins"] }); } };
   const addBtn = demo
     ? <Button asChild><Link to="/auth" search={{ redirect: undefined }}>Start your own roll</Link></Button>
-    : <Button onClick={openNew} aria-keyshortcuts="N">+ Add item <kbd className="ml-1 opacity-60">N</kbd></Button>;
+    : <Button onClick={openNew} aria-keyshortcuts="N">+ Log item <kbd className="ml-1 font-mono text-[10px] opacity-60">N</kbd></Button>;
+  const reviewBtn = <Button asChild variant="outline"><Link to="/review">Print review</Link></Button>;
 
   return (
-    <div>
-      <div className="text-center">
-        <p className="label-mono text-muted-foreground">{hydrated ? orderLine(roll.wins.length, new Date(), cashier) : "\u00a0"}</p>
-        {demo && <p className="label-mono mt-1 text-red">Demo · sample data</p>}
-      </div>
-      <Perf />
-      <section className="text-center">
-        <h1 className="font-headline text-[40px]">Every win, <em>itemised.</em></h1>
-        <p className="mt-2 text-muted-foreground">A diary for the things you did at work. Private unless you share it.</p>
-        <div className="mt-5 flex flex-wrap justify-center gap-3">
-          {addBtn}
-          <Button asChild variant="outline"><Link to="/review">Print review</Link></Button>
+    <div className="space-y-10">
+      <section className="grid items-center gap-8 md:grid-cols-[1.2fr_1fr]">
+        <div>
+          {demo && <p className="label-mono mb-3 text-red">Demo · sample data</p>}
+          <p className="label-mono text-muted-foreground">No. 001 — a private log of work</p>
+          <h1 className="font-headline mt-4 text-[44px] sm:text-[56px]">Keep the<br /><em>receipts.</em></h1>
+          <p className="mt-4 max-w-sm text-sm text-muted-foreground">Log the small things you did. Share some with a small circle. Print them when review season comes.</p>
+          <p className="sr-only">{hydrated ? orderLine(roll.wins.length, new Date(), cashier) : ""}</p>
+          <div className="mt-6 flex flex-wrap gap-2">{addBtn}{reviewBtn}</div>
         </div>
+        <div id="hero-mark" aria-hidden className="h-[240px]" />
       </section>
-      {uid && <div className="mt-6"><ImportPrompt userId={uid} /></div>}
+      {uid && <ImportPrompt userId={uid} />}
 
       {roll.status === "loading" ? <LoadingPanel /> : roll.status === "error" ? <ErrorPanel message={roll.error?.message ?? "Couldn't load your receipts."} onRetry={roll.refetch} /> : wins.length === 0 && toTry.length === 0 ? (
-        <>
-          <Perf />
-          <section className="py-4 text-center">
-            <p className="label-mono">No items yet</p>
-            <p className="mt-2 text-muted-foreground">You've done more than you think. Ring up your first win.</p>
-            <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <Button onClick={openNew}>+ Add item</Button>
-              <Button variant="outline" onClick={loadSample}>Try with sample data</Button>
-            </div>
-          </section>
-        </>
+        <section className="py-10 text-center">
+          <p className="serif-accent text-[32px]">Nothing logged yet.</p>
+          <p className="mt-2 text-sm text-muted-foreground">You've done more than you think.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <Button onClick={openNew}>+ Log item</Button>
+            {reviewBtn}
+            <Button variant="ghost" onClick={loadSample}>Try with sample data</Button>
+          </div>
+        </section>
       ) : (
         <>
-          <Perf />
           <StatsCard wins={wins} />
-          {toTry.length > 0 && (
-            <section aria-labelledby="try-h" className="mt-8">
-              <h2 id="try-h" className="label-mono mb-1 text-muted-foreground">To try</h2>
-              <ul>{toTry.map((w) => <WinLine key={w.id} w={w} onEdit={edit} />)}</ul>
+          <div className="grid gap-10 md:grid-cols-[1.5fr_1fr]">
+            <section aria-label="Diary" aria-live="polite">
+              <Diary wins={wins} freshId={fresh} stamps={stamps.data} onEdit={edit} filter={filter} setFilter={setFilter} />
+              <p className="label-mono mt-6 flex justify-between px-2 text-muted-foreground"><span>Total</span><span>{wins.length} {wins.length === 1 ? "item" : "items"}</span></p>
             </section>
-          )}
-          <Perf />
-          <section aria-label="Diary" aria-live="polite">
-            <Diary wins={wins} freshId={fresh} stamps={stamps.data} onEdit={edit} filter={filter} setFilter={setFilter} />
-          </section>
-          <Perf />
-          <p className="flex justify-between font-mono text-sm font-bold tracking-[0.06em]"><span>TOTAL</span><span>{wins.length} {wins.length === 1 ? "ITEM" : "ITEMS"}</span></p>
-          <p className="label-mono mt-6 text-center text-muted-foreground">Thank you for shopping at your career</p>
+            <aside className="space-y-8">
+              {toTry.length > 0 && (
+                <section aria-labelledby="try-h">
+                  <h2 id="try-h" className="label-mono mb-1 px-2 text-muted-foreground">To try</h2>
+                  <ul>{toTry.map((w, i) => <WinLine key={w.id} w={w} n={i + 1} onEdit={edit} />)}</ul>
+                </section>
+              )}
+              {uid && <TabPreview uid={uid} />}
+            </aside>
+          </div>
         </>
       )}
       {uid && <WinSheet open={open} onOpenChange={setOpen} win={editing} actions={actions} onSaved={(id) => !editing && setFresh(id)} />}

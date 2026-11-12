@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PageHead, Perf } from "@/components/Paper";
+import { PageHead } from "@/components/Paper";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -25,13 +25,12 @@ const SECTIONS = [
 
 function About() {
   return (
-    <div>
+    <div className="mx-auto max-w-[600px] space-y-8">
       <PageHead>Keep the <em>receipts.</em></PageHead>
       {SECTIONS.map(([h, p]) => (
         <section key={h}>
-          <Perf />
-          <h2 className="label-mono font-bold">{h}</h2>
-          <p className="mt-2">{p}</p>
+          <h2 className="label-mono text-muted-foreground">{h}</h2>
+          <p className="mt-2 text-[15px]">{p}</p>
         </section>
       ))}
     </div>

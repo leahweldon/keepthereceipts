@@ -11,7 +11,7 @@ import { LoadingPanel } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { today } from "@/lib/stats";
-import { PageHead, Perf } from "@/components/Paper";
+import { PageHead } from "@/components/Paper";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -29,13 +29,10 @@ export const Route = createFileRoute("/settings")({
 
 function Row({ title, desc, children }: { title: string; desc: string; children: React.ReactNode }) {
   return (
-    <>
-      <Perf />
-      <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div><h2 className="label-mono font-bold">{title}</h2><p className="mt-0.5 text-muted-foreground">{desc}</p></div>
-        <div className="flex shrink-0 flex-wrap gap-2">{children}</div>
-      </section>
-    </>
+    <section className="panel flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div><h2 className="text-[15px] font-medium">{title}</h2><p className="mt-0.5 text-[13px] text-muted-foreground">{desc}</p></div>
+      <div className="flex shrink-0 flex-wrap gap-2">{children}</div>
+    </section>
   );
 }
 
@@ -86,8 +83,8 @@ function Settings() {
   );
 
   return (
-    <div>
-      <PageHead sub={`${wins.length} items in your account. Everything is private unless you share it to your tabs.`}>Your <em>data.</em></PageHead>
+    <div className="mx-auto max-w-[720px] space-y-3">
+      <div className="mb-8"><PageHead sub={`${wins.length} items in your account. Everything is private unless you share it to your tabs.`}>Your <em>data.</em></PageHead></div>
       <Row title="Export" desc="Download everything as a JSON file — your backup.">
         <Button variant="outline" onClick={doExport}>Export JSON</Button>
       </Row>
@@ -107,7 +104,7 @@ function Settings() {
         <Button variant="outline" onClick={() => guard(() => insertPrivate(makeSampleWins(), uid), "Sample data loaded")}>Load sample data</Button>
       </Row>
       <Row title="Clear all" desc="Delete every item from your account. Export first if you want a copy.">
-        <Button variant="outline" className="text-red" onClick={() => setConfirmClear(true)}>Clear all</Button>
+        <Button variant="destructive" onClick={() => setConfirmClear(true)}>Clear all</Button>
       </Row>
       <ConfirmDialog open={confirmClear} onOpenChange={setConfirmClear} title="Clear everything?" description={`All ${wins.length} wins will be deleted. This can't be undone.`}
         confirmLabel="Clear all" onConfirm={() => guard(() => deleteAllMine(uid), "All items cleared")} />

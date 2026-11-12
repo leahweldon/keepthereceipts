@@ -30,7 +30,7 @@ export function ImportPrompt({ userId }: { userId: string }) {
     }
   };
   return (
-    <section className="flex flex-col gap-3 border-[1.5px] border-dashed border-red p-4 text-center">
+    <section className="flex flex-col gap-3 panel p-5 text-center">
       <p>You have {local.length} receipts saved in this browser. They'll be imported as private.</p>
       <div className="flex flex-wrap justify-center gap-2">
         <Button disabled={busy} onClick={run}>Import {local.length} receipts from this browser</Button>
