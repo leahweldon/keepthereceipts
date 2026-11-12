@@ -9,7 +9,7 @@ import { toMarkdown, toPlainText } from "@/lib/receipt-format";
 import { Receipt } from "@/components/Receipt";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { PageHead, Perf, TextToggle } from "@/components/Paper";
 
 export const Route = createFileRoute("/review")({
   head: () => ({
@@ -53,26 +53,16 @@ function Review() {
     const a = document.createElement("a");
     a.href = url; a.download = `receipts-${range.from}-to-${range.to}.png`; a.click();
   };
-  const btn = "font-mono uppercase text-xs tracking-wider";
 
   return (
-    <div className="space-y-8">
-      <header className="no-print">
-        <p className="label-mono text-mint">Review time</p>
-        <h1 className="font-headline mt-2 text-5xl sm:text-6xl">Print your receipts</h1>
-      </header>
+    <div className="space-y-6">
+      <div className="no-print"><PageHead>Print your <em>review.</em></PageHead></div>
       <div className="no-print space-y-4">
-        <div role="radiogroup" aria-label="Date range" className="flex flex-wrap gap-2">
-          {RANGES.map((r) => (
-            <button key={r.key} role="radio" aria-checked={key === r.key} onClick={() => setKey(r.key)}
-              className={cn("rounded-full border px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors",
-                key === r.key ? "border-mint bg-mint/15 text-mint" : "border-border text-muted-foreground hover:text-foreground")}>
-              {r.label}
-            </button>
-          ))}
+        <div role="radiogroup" aria-label="Date range" className="flex flex-wrap justify-center gap-x-5 gap-y-1">
+          {RANGES.map((r) => <TextToggle key={r.key} role="radio" on={key === r.key} onClick={() => setKey(r.key)}>{r.label}</TextToggle>)}
         </div>
         {key === "custom" && (
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap justify-center gap-3">
             <label className="label-mono text-muted-foreground space-y-1">From
               <Input type="date" value={custom.from} max={custom.to} onChange={(e) => e.target.value && setCustom((c) => ({ ...c, from: e.target.value }))} className="font-mono" />
             </label>
@@ -81,14 +71,15 @@ function Review() {
             </label>
           </div>
         )}
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" className={btn} onClick={() => copy(toMarkdown(selected, label), "Markdown")}>Copy as Markdown</Button>
-          <Button variant="outline" className={btn} onClick={() => copy(toPlainText(selected, label), "plain text")}>Copy as plain text</Button>
-          <Button variant="outline" className={btn} onClick={download}>Download PNG</Button>
-          <Button className={btn} onClick={() => window.print()}>Print</Button>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button variant="outline" onClick={() => copy(toMarkdown(selected, label), "Markdown")}>Copy as Markdown</Button>
+          <Button variant="outline" onClick={() => copy(toPlainText(selected, label), "plain text")}>Copy as plain text</Button>
+          <Button variant="outline" onClick={download}>Download PNG</Button>
+          <Button onClick={() => window.print()}>Print</Button>
         </div>
       </div>
-      {roll.status === "demo" && <p className="no-print label-mono text-muted-foreground">Demo receipt from sample data — sign in to print your own.</p>}
+      {roll.status === "demo" && <Perf className="no-print" />
+      <p className="no-print label-mono text-center text-red">Demo receipt from sample data — sign in to print your own.</p>}
       {roll.status === "loading" ? <LoadingPanel /> : <Receipt ref={ref} wins={selected} rangeLabel={label} />}
     </div>
   );

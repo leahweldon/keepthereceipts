@@ -9,7 +9,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="font-headline text-2xl">{title}</AlertDialogTitle>
+          <AlertDialogTitle className="font-headline text-3xl">{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

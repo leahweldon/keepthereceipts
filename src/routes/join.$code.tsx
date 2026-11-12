@@ -42,6 +42,6 @@ function Join() {
       .catch((e: unknown) => setError(e instanceof Error ? e.message : "Couldn't join that tab"));
   }, [ready, user, code, navigate, qc]);
 
-  if (error) return <div className="space-y-4"><ErrorPanel message={error} /><p className="text-center"><Link to="/tabs" className="label-mono text-mint hover:underline">Back to your tabs</Link></p></div>;
+  if (error) return <div className="space-y-4"><ErrorPanel message={error} /><p className="text-center"><Link to="/tabs" className="label-mono underline decoration-red underline-offset-4 hover:text-red">Back to your tabs</Link></p></div>;
   return <LoadingPanel label="Opening the tab…" />;
 }
