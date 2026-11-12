@@ -8,7 +8,7 @@ import { TAB_MAX_MEMBERS } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ErrorPanel, LoadingPanel } from "@/components/States";
-import { PageHead, Perf, ReceiptLine } from "@/components/Paper";
+import { PageHead } from "@/components/Paper";
 
 export const Route = createFileRoute("/_authenticated/tabs")({
   head: () => ({
@@ -46,11 +46,11 @@ function Tabs() {
   });
 
   return (
-    <div>
+    <div className="mx-auto max-w-[720px]">
       <PageHead sub={`A tab is a private weekly receipt you share with up to ${TAB_MAX_MEMBERS} people. Only items you mark "Share to my tabs" show up.`}>Your <em>tabs.</em></PageHead>
-      <Perf />
-      <form className="space-y-3" onSubmit={(e: FormEvent) => { e.preventDefault(); if (name.trim()) open.mutate(name); }}>
-        <h2 className="label-mono font-bold">Open a tab</h2>
+      <div className="mt-8 grid gap-3 md:grid-cols-2">
+      <form className="panel space-y-3 p-5" onSubmit={(e: FormEvent) => { e.preventDefault(); if (name.trim()) open.mutate(name); }}>
+        <h2 className="text-[15px] font-medium">Open a tab</h2>
         <div className="flex gap-2">
           <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Frontend crew" aria-label="Tab name" />
           <Button type="submit" disabled={open.isPending || !name.trim()}>Open</Button>
@@ -58,7 +58,7 @@ function Tabs() {
         {open.error && <p role="alert" className="label-mono text-red">{open.error.message}</p>}
         {created && (
           <div className="space-y-2 pt-2">
-            <p className="label-mono text-red">Tab "{created.name}" is open</p>
+            <p className="text-[13px] text-success">Tab "{created.name}" is open</p>
             <p className="break-all font-mono text-xs text-muted-foreground">/join/{created.invite_code}</p>
             <div className="flex gap-2">
               <Button type="button" size="sm" variant="outline" onClick={() => copyInvite(created.invite_code)}>Copy invite link</Button>
@@ -67,18 +67,17 @@ function Tabs() {
           </div>
         )}
       </form>
-      <Perf />
-      <form className="space-y-3" onSubmit={(e: FormEvent) => { e.preventDefault(); if (code.trim()) join.mutate(code); }}>
-        <h2 className="label-mono font-bold">Join with code</h2>
+      <form className="panel space-y-3 p-5" onSubmit={(e: FormEvent) => { e.preventDefault(); if (code.trim()) join.mutate(code); }}>
+        <h2 className="text-[15px] font-medium">Join with code</h2>
         <div className="flex gap-2">
           <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Code or invite link" aria-label="Invite code" className="font-mono text-sm" />
           <Button type="submit" disabled={join.isPending || !code.trim()}>Join</Button>
         </div>
         {join.error && <p role="alert" className="label-mono text-red">{join.error.message}</p>}
       </form>
-      <Perf />
-      <section aria-labelledby="list-h">
-        <h2 id="list-h" className="label-mono mb-2 text-muted-foreground">Open tabs</h2>
+      </div>
+      <section aria-labelledby="list-h" className="mt-10">
+        <h2 id="list-h" className="label-mono mb-2 px-2 text-muted-foreground">Open tabs</h2>
         {q.isError ? <ErrorPanel message={q.error.message} onRetry={() => void q.refetch()} />
           : !q.data ? <LoadingPanel />
           : q.data.length === 0 ? <p className="text-muted-foreground">No tabs yet. Open one and send the link to a couple of friends.</p>
@@ -86,8 +85,10 @@ function Tabs() {
             <ul>
               {q.data.map((t) => (
                 <li key={t.id}>
-                  <Link to="/tab/$id" params={{ id: t.id }} className="group block py-2">
-                    <ReceiptLine title={<span className="group-hover:text-red">{t.name}</span>} right={<span className="label-mono shrink-0">{t.members} {t.members === 1 ? "person" : "people"}</span>} />
+                  <Link to="/tab/$id" params={{ id: t.id }} className="group grid grid-cols-[1fr_auto_auto] items-baseline gap-4 rounded-[8px] px-2 py-2.5 transition-colors hover:bg-sheet/70">
+                    <span className="text-[13px] font-medium">{t.name}</span>
+                    <span className="label-mono text-muted-foreground">{t.members} {t.members === 1 ? "person" : "people"}</span>
+                    <span aria-hidden className="text-muted-foreground group-hover:text-red">→</span>
                   </Link>
                 </li>
               ))}
