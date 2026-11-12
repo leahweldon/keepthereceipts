@@ -30,7 +30,7 @@ function NotFoundComponent() {
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex h-10 items-center justify-center rounded-[4px] bg-foreground px-4 font-mono text-xs uppercase tracking-[0.06em] text-background hover:text-red"
+            className="inline-flex h-10 items-center justify-center rounded-full bg-foreground px-5 text-[13px] font-medium text-background hover:bg-coral"
           >
             Go home
           </Link>
@@ -62,13 +62,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex h-10 items-center justify-center rounded-[4px] bg-foreground px-4 font-mono text-xs uppercase tracking-[0.06em] text-background hover:text-red"
+            className="inline-flex h-10 items-center justify-center rounded-full bg-foreground px-5 text-[13px] font-medium text-background hover:bg-coral"
           >
             Try again
           </button>
           <a
             href="/"
-            className="inline-flex h-10 items-center justify-center rounded-[4px] border-[1.5px] border-foreground px-4 font-mono text-xs uppercase tracking-[0.06em] hover:text-red"
+            className="inline-flex h-10 items-center justify-center rounded-full border border-rule px-5 text-[13px] font-medium hover:border-coral"
           >
             Go home
           </a>
@@ -100,7 +100,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Space+Mono:wght@400;700&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500;600&display=swap" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
@@ -144,8 +144,13 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <div aria-hidden className="no-print">
+        <div className="glow -right-24 -top-24" style={{ background: "var(--glow-peach)" }} />
+        <div className="glow -left-40 top-[35%]" style={{ background: "var(--glow-lilac)" }} />
+        <div className="glow -bottom-32 -right-20" style={{ background: "var(--glow-mint)" }} />
+      </div>
       <SiteHeader />
-      <main className="mx-auto max-w-[600px] px-4 pb-24 pt-8">
+      <main className="mx-auto max-w-[1040px] px-5 pb-24 pt-10">
         <Outlet />
       </main>
       <Toaster />

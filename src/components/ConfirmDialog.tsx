@@ -9,12 +9,12 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="font-headline text-3xl">{title}</AlertDialogTitle>
+          <AlertDialogTitle className="font-headline text-2xl">{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="font-mono uppercase text-xs">Cancel</AlertDialogCancel>
-          <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90 font-mono uppercase text-xs" onClick={onConfirm}>
+          <AlertDialogCancel className="rounded-full text-[13px]">Cancel</AlertDialogCancel>
+          <AlertDialogAction className="bg-coral text-on-red hover:bg-red rounded-full text-[13px]" onClick={onConfirm}>
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

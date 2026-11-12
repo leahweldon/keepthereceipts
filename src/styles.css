@@ -30,13 +30,11 @@
  */
 
 @theme inline {
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 4px;
-  --radius-xl: 4px;
-  --radius-2xl: 4px;
-  --radius-3xl: 4px;
-  --radius-4xl: 4px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -75,36 +73,61 @@
   --color-ink: var(--ink);
   --color-rule: var(--rule);
   --color-red: var(--red);
-  --font-display: "Newsreader", Georgia, serif;
-  --font-serif: "Newsreader", Georgia, serif;
-  --font-sans: "Newsreader", Georgia, serif;
-  --font-mono: "Space Mono", ui-monospace, monospace;
+  --color-coral: var(--coral);
+  --color-success: var(--success);
+  --color-dash: var(--dash);
+  --color-refund-bg: var(--refund-bg);
+  --color-refund-fg: var(--refund-fg);
+  --font-display: "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
 }
 
-/* Two-colour thermal receipt: paper, ink, one red. */
+/* Soft light: warm off-white, ink, coral accent, three blurred glows. */
 :root {
-  --radius: 4px;
-  --paper: oklch(0.959 0.010 87.5);   /* #F4F1EA */
-  --sheet: oklch(0.982 0.006 87.5);   /* #FBF9F4 */
-  --ink: oklch(0.196 0 0);            /* #141414 */
-  --muted-ink: oklch(0.505 0.018 85); /* #6B665C */
-  --rule: oklch(0.820 0.022 85);      /* #C9C2B3 */
-  --red: oklch(0.565 0.205 18);       /* #D7263D */
-  --on-red: oklch(0.982 0.006 87.5);
+  --radius: 12px;
+  --paper: oklch(0.970 0.004 75);     /* #F7F5F2 bg */
+  --sheet: oklch(1 0 0);              /* white receipts/panels */
+  --card-bg: oklch(1 0 0 / 0.65);     /* rgba(255,255,255,.65) */
+  --ink: oklch(0.240 0.005 70);       /* #22201D */
+  --muted-ink: oklch(0.500 0.012 75); /* darkened from #8E887F for AA */
+  --rule: oklch(0.900 0.010 70);      /* #E4DED6 line */
+  --dash: oklch(0.865 0.010 75);      /* #D8D3CB receipt dashes */
+  --coral: oklch(0.700 0.130 40);     /* #E8805F decorative */
+  --red: oklch(0.560 0.140 40);       /* coral text, AA on bg */
+  --on-red: oklch(1 0 0);
+  --success: oklch(0.630 0.095 160);  /* #4E9E78 */
+  --refund-bg: oklch(0.920 0.035 45); /* #FBE3D9 */
+  --refund-fg: oklch(0.560 0.140 40); /* #C9603F */
+  --glow-peach: #FFD3BE;
+  --glow-lilac: #DCD3FF;
+  --glow-mint: #C9EEDD;
+  --receipt-shadow: 0 10px 30px rgb(120 90 60 / 0.12);
 }
 .dark {
-  --paper: oklch(0.180 0.004 286);    /* #141416 */
-  --sheet: oklch(0.215 0.005 286);    /* #1C1C1F */
-  --ink: oklch(0.926 0.014 85);       /* #EDE8DE */
-  --muted-ink: oklch(0.672 0.018 85); /* #9C968A */
-  --rule: oklch(0.355 0.008 85);      /* #3A3833 */
-  --red: oklch(0.690 0.190 15);       /* #FF5A6E */
-  --on-red: oklch(0.180 0.004 286);
+  --paper: oklch(0.200 0.006 70);
+  --sheet: oklch(0.250 0.006 70);
+  --card-bg: oklch(0.260 0.006 70 / 0.7);
+  --ink: oklch(0.940 0.006 75);
+  --muted-ink: oklch(0.720 0.010 75);
+  --rule: oklch(0.340 0.008 70);
+  --dash: oklch(0.400 0.008 70);
+  --coral: oklch(0.740 0.130 40);
+  --red: oklch(0.760 0.120 40);
+  --on-red: oklch(0.200 0.006 70);
+  --success: oklch(0.720 0.100 160);
+  --refund-bg: oklch(0.330 0.050 40);
+  --refund-fg: oklch(0.820 0.090 40);
+  --glow-peach: #5a3a2c;
+  --glow-lilac: #3a3458;
+  --glow-mint: #24443a;
+  --receipt-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
 }
 :root, .dark {
   --background: var(--paper);
   --foreground: var(--ink);
-  --card: var(--sheet);
+  --card: var(--card-bg);
   --card-foreground: var(--ink);
   --popover: var(--sheet);
   --popover-foreground: var(--ink);
@@ -120,12 +143,12 @@
   --destructive-foreground: var(--on-red);
   --border: var(--rule);
   --input: var(--rule);
-  --ring: var(--ink);
+  --ring: var(--coral);
   --chart-1: var(--ink);
-  --chart-2: var(--red);
+  --chart-2: var(--coral);
   --chart-3: var(--muted-ink);
   --chart-4: var(--rule);
-  --chart-5: var(--red);
+  --chart-5: var(--success);
   --sidebar: var(--sheet);
   --sidebar-foreground: var(--ink);
   --sidebar-primary: var(--ink);
@@ -133,7 +156,7 @@
   --sidebar-accent: var(--sheet);
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--rule);
-  --sidebar-ring: var(--ink);
+  --sidebar-ring: var(--coral);
 }
 
 @layer base {
@@ -143,66 +166,64 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: var(--font-serif);
-    font-size: 17px;
+    font-family: var(--font-sans);
+    font-size: 15px;
     line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
   }
   :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
-  ::selection { background: var(--red); color: var(--on-red); }
+  ::selection { background: var(--coral); color: var(--on-red); }
 }
 
-/* Headline in Newsreader; an <em> inside turns italic red. */
+/* Headline: Instrument Sans 500; <em> turns Instrument Serif italic coral. */
 @utility font-headline {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.1;
-  & em { font-style: italic; color: var(--red); }
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  & em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; color: var(--red); }
 }
+@utility serif-accent { font-family: var(--font-serif); font-style: italic; color: var(--red); }
 @utility label-mono {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  font-size: 10px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-/* Perforation divider */
-@utility perf {
-  border: 0;
-  border-top: 2px dashed var(--rule);
-  margin-block: 24px;
+@utility panel { background: var(--card-bg); border-radius: 14px; backdrop-filter: blur(8px); }
+@utility chip {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--sheet); color: var(--muted-ink); border-radius: 999px; padding: 2px 8px; line-height: 1.5;
 }
-/* Dotted leader between a title and its stars */
-@utility leader {
-  flex: 1 1 1rem;
-  min-width: 1rem;
-  border-bottom: 2px dotted var(--rule);
-  transform: translateY(-0.3em);
-}
-/* Receipt sheet with zigzag top and bottom edges */
+@utility chip-refund { background: var(--refund-bg); color: var(--refund-fg); }
+@utility perf { border: 0; border-top: 1px dashed var(--dash); margin-block: 20px; }
+@utility leader { flex: 1 1 1rem; min-width: 1rem; border-bottom: 1px dotted var(--dash); transform: translateY(-0.3em); }
+/* White receipt sheet */
 @utility zigzag {
-  --zz: 14px;
   background-color: var(--sheet);
   color: var(--ink);
-  padding-block: calc(var(--zz) + 1.75rem);
-  mask:
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--zz) 51% repeat-x,
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--zz) 51% repeat-x;
+  border-radius: 4px;
+  box-shadow: var(--receipt-shadow);
+  padding-block: 2rem;
+  font-family: var(--font-mono);
 }
 @utility ink-stamp {
   display: inline-block;
   font-family: var(--font-mono);
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: var(--red);
-  border: 2px solid var(--red);
-  border-radius: 2px;
-  padding: 0 0.3em;
-  line-height: 1.35;
+  border: 1.5px solid var(--coral);
+  border-radius: 4px;
+  padding: 0 0.35em;
+  line-height: 1.4;
   transform: rotate(-6deg);
-  opacity: 0.85;
-  mix-blend-mode: multiply;
-  .dark & { mix-blend-mode: normal; }
+}
+@utility glow {
+  position: fixed; width: 360px; height: 360px; border-radius: 999px;
+  filter: blur(70px); opacity: 0.7; pointer-events: none; z-index: -1;
 }
 
 @keyframes slide-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
@@ -215,5 +236,5 @@
 @media print {
   body { background: none; }
   .no-print { display: none !important; }
-  .print-area { margin: 0 auto; }
+  .print-area { margin: 0 auto; box-shadow: none; }
 }
