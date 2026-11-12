@@ -41,5 +41,5 @@ export function StampRow({ winId, userId, stamps }: { winId: string; userId: str
 export function StampedBy({ winId, stamps, names }: { winId: string; stamps: StampRow[]; names: Map<string, Profile> }) {
   const who = [...new Set(stamps.filter((s) => s.win_id === winId).map((s) => names.get(s.user_id)?.display_name ?? "someone"))];
   if (!who.length) return null;
-  return <p className="label-mono mt-1 text-muted-foreground normal-case">stamped by {who.join(", ")}</p>;
+  return <span className="label-mono mt-1 block text-muted-foreground normal-case">stamped by {who.join(", ")}</span>;
 }
