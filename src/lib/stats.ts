@@ -52,6 +52,17 @@ export function longestStreak(wins: Win[]) {
   return best;
 }
 
+/** Consecutive ISO weeks with ≥1 item, ending with the current or previous week. */
+export function currentStreak(wins: Win[], now: Date = new Date()) {
+  const wk = (d: Date) => Math.round(weekStart(d).getTime() / (7 * 864e5));
+  const weeks = new Set(wins.map((w) => wk(parseISO(w.date))));
+  let k = wk(now);
+  if (!weeks.has(k)) k -= 1;
+  let n = 0;
+  while (weeks.has(k)) { n++; k--; }
+  return n;
+}
+
 export function tagCounts(wins: Win[]) {
   const c = Object.fromEntries(TAGS.map((t) => [t, 0])) as Record<Tag, number>;
   wins.forEach((w) => w.tags.forEach((t) => c[t]++));

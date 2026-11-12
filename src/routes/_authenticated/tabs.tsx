@@ -34,6 +34,8 @@ function Tabs() {
   const q = useQuery({ ...myTabsQuery(uid), enabled: !!uid });
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
+  const [nameErr, setNameErr] = useState(false);
+  const [codeErr, setCodeErr] = useState(false);
   const [created, setCreated] = useState<TabRow | null>(null);
 
   const open = useMutation({
@@ -49,12 +51,13 @@ function Tabs() {
     <div className="mx-auto max-w-[720px]">
       <PageHead sub={`A tab is a private weekly receipt you share with up to ${TAB_MAX_MEMBERS} people. Only items you mark "Share to my tabs" show up.`}>Your <em>tabs.</em></PageHead>
       <div className="mt-8 grid gap-3 md:grid-cols-2">
-      <form className="panel space-y-3 p-5" onSubmit={(e: FormEvent) => { e.preventDefault(); if (name.trim()) open.mutate(name); }}>
+      <form className="panel space-y-3 p-5" onSubmit={(e: FormEvent) => { e.preventDefault(); if (!name.trim()) return setNameErr(true); open.mutate(name); }}>
         <h2 className="text-[15px] font-medium">Open a tab</h2>
         <div className="flex gap-2">
-          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Frontend crew" aria-label="Tab name" />
-          <Button type="submit" disabled={open.isPending || !name.trim()}>Open</Button>
+          <Input value={name} onChange={(e) => { setName(e.target.value); setNameErr(false); }} maxLength={40} placeholder="Frontend crew" aria-label="Tab name" />
+          <Button type="submit" disabled={open.isPending}>Open</Button>
         </div>
+        {nameErr && <p role="alert" className="text-[13px] text-muted-foreground">Give the tab a name first.</p>}
         {open.error && <p role="alert" className="label-mono text-red">{open.error.message}</p>}
         {created && (
           <div className="space-y-2 pt-2">
@@ -67,12 +70,13 @@ function Tabs() {
           </div>
         )}
       </form>
-      <form className="panel space-y-3 p-5" onSubmit={(e: FormEvent) => { e.preventDefault(); if (code.trim()) join.mutate(code); }}>
+      <form className="panel space-y-3 p-5" onSubmit={(e: FormEvent) => { e.preventDefault(); if (!code.trim()) return setCodeErr(true); join.mutate(code); }}>
         <h2 className="text-[15px] font-medium">Join with code</h2>
         <div className="flex gap-2">
-          <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Code or invite link" aria-label="Invite code" className="font-mono text-sm" />
-          <Button type="submit" disabled={join.isPending || !code.trim()}>Join</Button>
+          <Input value={code} onChange={(e) => { setCode(e.target.value); setCodeErr(false); }} placeholder="Code or invite link" aria-label="Invite code" className="font-mono text-sm" />
+          <Button type="submit" disabled={join.isPending}>Join</Button>
         </div>
+        {codeErr && <p role="alert" className="text-[13px] text-muted-foreground">Paste a code or invite link first.</p>}
         {join.error && <p role="alert" className="label-mono text-red">{join.error.message}</p>}
       </form>
       </div>

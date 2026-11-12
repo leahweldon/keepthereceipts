@@ -1,12 +1,12 @@
 import type { Win } from "@/lib/types";
-import { biggestTag, longestStreak, quarterStart, toISO } from "@/lib/stats";
+import { biggestTag, currentStreak, quarterStart, toISO } from "@/lib/stats";
 
 export function StatsCard({ wins }: { wins: Win[] }) {
   const now = new Date();
   const q = Math.floor(now.getMonth() / 3) + 1;
   const quarter = wins.filter((w) => w.date >= toISO(quarterStart(now))).length;
   const big = biggestTag(wins);
-  const streak = longestStreak(wins);
+  const streak = currentStreak(wins, now);
   const items: [string, React.ReactNode][] = [
     [`Items Q${q}`, quarter],
     ["Streak", <>{streak}<span className="text-base text-muted-foreground"> wk</span></>],
