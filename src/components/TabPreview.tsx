@@ -16,11 +16,7 @@ export function TabPreview({ uid }: { uid: string }) {
   const w = useQuery({ ...tabWeekQuery(first?.id ?? "", members.map((m) => m.id), wk.from, wk.to), enabled: !!t.data });
   if (!tabs.data) return null;
   if (!first) return (
-    <div className="panel p-5">
-      <p className="label-mono text-muted-foreground">Tabs</p>
-      <p className="mt-2 text-[13px]">Share a weekly receipt with a small circle.</p>
-      <Link to="/tabs" className="mt-3 inline-block text-[13px] font-medium hover:text-red">Open a tab →</Link>
-    </div>
+    <Link to="/tabs" className="panel block p-5 text-[13px] font-medium transition-colors hover:text-red">Start a tab with friends →</Link>
   );
   const wins = w.data?.wins ?? [];
   const people = new Set(wins.map((x) => x.userId)).size;
