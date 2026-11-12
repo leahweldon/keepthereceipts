@@ -30,11 +30,11 @@ export function ImportPrompt({ userId }: { userId: string }) {
     }
   };
   return (
-    <section className="panel glow-mint flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-sm">You have {local.length} receipts saved in this browser. They'll be imported as private.</p>
-      <div className="flex gap-2">
-        <Button disabled={busy} onClick={run} className="font-mono text-xs uppercase tracking-wider">Import {local.length} receipts from this browser</Button>
-        <Button variant="ghost" className="font-mono text-xs uppercase" onClick={() => { sessionStorage.setItem(DISMISS, userId); setHidden(true); }}>Not now</Button>
+    <section className="flex flex-col gap-3 border-[1.5px] border-dashed border-red p-4 text-center">
+      <p>You have {local.length} receipts saved in this browser. They'll be imported as private.</p>
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button disabled={busy} onClick={run}>Import {local.length} receipts from this browser</Button>
+        <Button variant="ghost" onClick={() => { sessionStorage.setItem(DISMISS, userId); setHidden(true); }}>Not now</Button>
       </div>
     </section>
   );

@@ -6,6 +6,7 @@ import { lovable } from "@/integrations/lovable/index";
 import { rememberRedirect, safePath, takeRedirect, useAuth } from "@/lib/auth-store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Perf } from "@/components/Paper";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { redirect?: string | undefined } => ({ redirect: safePath(s['redirect']) ?? undefined }),
@@ -70,23 +71,21 @@ function AuthPage() {
   };
 
   return (
-    <div className="mx-auto max-w-sm space-y-6 pt-6">
+    <div className="zigzag mx-auto max-w-sm px-6">
       <header className="text-center">
-        <p className="label-mono text-mint">Start your own roll</p>
-        <h1 className="font-headline mt-2 text-5xl">{mode === "in" ? "Sign in" : "Sign up"}</h1>
+        <p className="font-mono text-sm font-bold tracking-[0.06em]">{mode === "in" ? "SIGN IN TO YOUR ROLL" : "START YOUR ROLL"}</p>
+        <p className="label-mono mt-1 text-muted-foreground">Receipts · win diary</p>
       </header>
+      <Perf />
       {sent ? (
-        <div className="panel p-6 text-center">
-          <p className="font-headline text-2xl">Check your email</p>
-          <p className="mt-2 text-sm text-muted-foreground">We sent a confirmation link to {email}. Open it to finish signing up.</p>
+        <div className="text-center">
+          <p className="label-mono font-bold">Check your email</p>
+          <p className="mt-2 text-muted-foreground">We sent a confirmation link to {email}. Open it to finish signing up.</p>
         </div>
       ) : (
-        <div className="panel space-y-4 p-6">
-          <button type="button" onClick={google}
-            className="flex h-10 w-full items-center justify-center gap-2.5 rounded-md border border-[#8E918F] bg-[#131314] px-3 text-sm font-medium text-[#E3E3E3]">
-            <GoogleG /> Continue with Google
-          </button>
-          <div className="label-mono flex items-center gap-3 text-muted-foreground"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
+        <div className="space-y-4">
+          <Button type="button" variant="outline" onClick={google} className="w-full"><GoogleG /> Continue with Google</Button>
+          <p className="label-mono text-center text-muted-foreground">— or —</p>
           <form onSubmit={submit} className="space-y-3">
             {mode === "up" && (
               <label className="block space-y-1.5"><span className="label-mono text-muted-foreground">Name</span>
@@ -96,10 +95,11 @@ function AuthPage() {
               <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
             <label className="block space-y-1.5"><span className="label-mono text-muted-foreground">Password</span>
               <Input type="password" required minLength={6} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete={mode === "in" ? "current-password" : "new-password"} /></label>
-            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" disabled={busy} className="w-full font-mono text-xs uppercase tracking-wider">{busy ? "…" : mode === "in" ? "Sign in" : "Create account"}</Button>
+            {error && <p role="alert" className="label-mono text-red normal-case">{error}</p>}
+            <Button type="submit" disabled={busy} className="w-full">{busy ? "…" : mode === "in" ? "Sign in" : "Create account"}</Button>
           </form>
-          <button type="button" className="label-mono w-full text-center text-muted-foreground hover:text-foreground" onClick={() => { setMode(mode === "in" ? "up" : "in"); setError(""); }}>
+          <Perf />
+          <button type="button" className="label-mono w-full text-center text-muted-foreground hover:text-red" onClick={() => { setMode(mode === "in" ? "up" : "in"); setError(""); }}>
             {mode === "in" ? "New here? Sign up" : "Have an account? Sign in"}
           </button>
         </div>

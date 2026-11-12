@@ -5,11 +5,7 @@ import { addStamp, removeStamp, type Profile, type StampRow } from "@/lib/wins-a
 import { cn } from "@/lib/utils";
 
 export function InkStamp({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <span className={cn("inline-block -rotate-6 rounded-sm border-2 border-destructive px-1 font-mono text-[0.65rem] font-semibold uppercase leading-tight tracking-widest text-destructive", className)}>
-      {children}
-    </span>
-  );
+  return <span className={cn("ink-stamp text-[0.65rem]", className)}>{children}</span>;
 }
 
 /** Tap-to-toggle stamps on a friend's item. Shows only what you gave — never totals. */
@@ -26,14 +22,14 @@ export function StampRow({ winId, userId, stamps }: { winId: string; userId: str
     onError: (e) => toast.error(e instanceof Error ? e.message : "Couldn't stamp that"),
   });
   return (
-    <div className="mt-1 flex flex-wrap gap-1.5" role="group" aria-label="Stamps">
+    <div className="mt-1.5 flex flex-wrap items-center gap-2" role="group" aria-label="Stamps">
       {STAMPS.map((s) => {
         const on = mine.has(s.kind);
         return (
           <button key={s.kind} type="button" aria-pressed={on} disabled={m.isPending}
             onClick={() => m.mutate({ kind: s.kind, on: !on })}
-            className={cn("rounded-sm px-1 py-0.5 font-mono text-[0.65rem] tracking-widest transition-colors disabled:opacity-50",
-              on ? "-rotate-6 border-2 border-destructive font-semibold text-destructive" : "border border-dashed border-current/30 opacity-60 hover:opacity-100")}>
+            className={cn("text-[0.65rem] transition-colors disabled:opacity-50",
+              on ? "ink-stamp" : "rounded-[2px] border border-dashed border-rule px-1 font-mono tracking-[0.06em] text-muted-foreground hover:text-red")}>
             {s.label}
           </button>
         );
