@@ -5,6 +5,7 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } f
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { TAGS, TITLE_MAX, type Kind, type Size, type Tag, type Win } from "@/lib/types";
 import { newId } from "@/lib/store";
@@ -24,10 +25,10 @@ export function WinSheet({ open, onOpenChange, win, onSaved, actions }: Props) {
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent className="zigzag max-h-[92vh] border-0 bg-sheet pt-6">
-          <DrawerHeader className="text-center">
-            <DrawerTitle className="label-mono text-base font-bold">{title}</DrawerTitle>
-            <DrawerDescription className="label-mono">{desc}</DrawerDescription>
+        <DrawerContent className="max-h-[92vh] rounded-t-[16px] border-0 bg-sheet pt-4">
+          <DrawerHeader className="text-left">
+            <DrawerTitle className="text-[17px] font-semibold tracking-[-0.02em]">{title}</DrawerTitle>
+            <DrawerDescription className="text-[13px] text-muted-foreground">{desc}</DrawerDescription>
           </DrawerHeader>
           <div className="overflow-y-auto px-4 pb-6">{body}</div>
         </DrawerContent>
@@ -36,10 +37,10 @@ export function WinSheet({ open, onOpenChange, win, onSaved, actions }: Props) {
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="zigzag max-h-[92vh] max-w-lg overflow-y-auto rounded-none border-0 bg-sheet px-8 shadow-none sm:rounded-none">
-        <DialogHeader className="text-center sm:text-center">
-          <DialogTitle className="label-mono text-base font-bold">{title}</DialogTitle>
-          <DialogDescription className="label-mono">{desc}</DialogDescription>
+      <DialogContent className="max-h-[92vh] max-w-lg overflow-y-auto rounded-[16px] border-0 bg-sheet px-7 shadow-[var(--receipt-shadow)] sm:rounded-[16px]">
+        <DialogHeader className="text-left">
+          <DialogTitle className="text-[17px] font-semibold tracking-[-0.02em]">{title}</DialogTitle>
+          <DialogDescription className="text-[13px] text-muted-foreground">{desc}</DialogDescription>
         </DialogHeader>
         {body}
       </DialogContent>
@@ -104,17 +105,17 @@ function WinForm({ win, onDone, actions }: { win?: Win | null | undefined; onDon
 
   return (
     <form onSubmit={submit} onKeyDown={onKey} className="space-y-4">
-      <div role="radiogroup" aria-label="Item type" className="grid grid-flow-col rounded-[4px] border-[1.5px] border-foreground">
+      <div role="radiogroup" aria-label="Item type" className="inline-flex gap-1 rounded-full bg-paper p-1">
         {kinds.map((k) => (
           <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
-            className={cn("h-9 font-mono text-xs uppercase tracking-[0.06em] transition-colors",
-              kind === k ? "bg-foreground text-background" : "hover:text-red")}>
+            className={cn("h-8 rounded-full px-4 text-[13px] font-medium capitalize transition-colors",
+              kind === k ? "bg-foreground text-background" : "text-muted-foreground hover:text-red")}>
             {k === "to_try" ? "To try" : k}
           </button>
         ))}
       </div>
       <Field label="Title" htmlFor="w-title" hint={`${t.length}/${TITLE_MAX}`}>
-        <Input id="w-title" autoFocus maxLength={TITLE_MAX} value={t} onChange={(e) => setT(e.target.value)} placeholder="Shipped the new onboarding flow" className="h-11 font-serif text-[19px]" />
+        <Input id="w-title" autoFocus maxLength={TITLE_MAX} value={t} onChange={(e) => setT(e.target.value)} placeholder="Shipped the new onboarding flow" className="h-12 text-[20px]" />
       </Field>
       <div className="grid grid-cols-2 gap-4">
         <Field label="Date" htmlFor="w-date">
@@ -125,14 +126,14 @@ function WinForm({ win, onDone, actions }: { win?: Win | null | undefined; onDon
           <div className="flex gap-1" role="radiogroup" aria-label="Size">
             {([1, 2, 3, 4, 5] as Size[]).map((n) => (
               <button key={n} type="button" role="radio" aria-checked={size === n} aria-label={`Size ${n}`} onClick={() => setSize(n)}
-                className={cn("text-2xl leading-none transition-colors", n <= size ? "text-red" : "text-rule hover:text-red")}>★</button>
+                className={cn("text-2xl leading-none transition-colors", n <= size ? "text-coral" : "text-rule hover:text-coral")}>★</button>
             ))}
           </div>
         </fieldset>
       </div>
       <fieldset>
         <legend className="label-mono text-muted-foreground mb-1.5">Tags</legend>
-        <div className="flex flex-wrap gap-x-4 gap-y-1">
+        <div className="flex flex-wrap gap-1.5">
           {TAGS.map((tag) => (
             <TextToggle key={tag} on={tags.includes(tag)} onClick={() => setTags((p) => (p.includes(tag) ? p.filter((x) => x !== tag) : [...p, tag]))}>{tag}</TextToggle>
           ))}
@@ -151,11 +152,11 @@ function WinForm({ win, onDone, actions }: { win?: Win | null | undefined; onDon
       </div>
       {kind !== "to_try" && (
         <div className="space-y-1">
-          <label className="flex cursor-pointer items-center gap-3">
-            <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} className="size-4 accent-[var(--ink)]" />
-            <span className="label-mono">Share to my tabs</span>
+          <label className="flex cursor-pointer items-center justify-between gap-3">
+            <span className="text-[13px] font-medium">Share to my tabs</span>
+            <Switch checked={shared} onCheckedChange={setShared} aria-label="Share to my tabs" />
           </label>
-          <p className="label-mono pl-7 text-muted-foreground normal-case">Visible to everyone in your tabs.</p>
+          <p className="label-mono text-muted-foreground normal-case">Visible to everyone in your tabs.</p>
         </div>
       )}
       {error && <p role="alert" className="label-mono text-red">{error}</p>}
