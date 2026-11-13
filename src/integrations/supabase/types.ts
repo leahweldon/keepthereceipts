@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_usage: {
+        Row: {
+          count: number
+          day: string
+          user_id: string
+        }
+        Insert: {
+          count?: number
+          day: string
+          user_id: string
+        }
+        Update: {
+          count?: number
+          day?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -199,6 +217,7 @@ export type Database = {
       join_tab: { Args: { _code: string }; Returns: string }
       shares_a_tab: { Args: { _a: string; _b: string }; Returns: boolean }
       steal_win: { Args: { _win: string }; Returns: string }
+      use_ai_draft: { Args: { _limit: number; _user: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never
