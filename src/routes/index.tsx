@@ -81,8 +81,8 @@ function Index() {
 
   return (
     <div className="space-y-10">
-      <section className="grid items-center gap-8 md:grid-cols-[1.2fr_1fr]">
-        <div>
+      <section className="grid items-center gap-4 md:grid-cols-[1.2fr_1fr] md:gap-8">
+        <div className="order-2 md:order-1">
           {demo && <p className="label-mono mb-3 text-red">Demo · sample data</p>}
           <p className="label-mono text-muted-foreground">No. 001 — a private log of work</p>
           <h1 className="font-headline mt-4 text-[44px] sm:text-[56px]">Keep the<br /><em>receipts.</em></h1>
@@ -90,7 +90,7 @@ function Index() {
           <p className="sr-only">{hydrated ? orderLine(roll.wins.length, new Date(), cashier) : ""}</p>
           <div className="mt-6 flex flex-wrap gap-2">{addBtn}{reviewBtn}</div>
         </div>
-        <div id="hero-mark" aria-hidden className="h-[240px]" />
+        <div id="hero-mark" aria-hidden className="order-1 h-[96px] md:order-2 md:h-[240px]" />
       </section>
       {uid && <ImportPrompt userId={uid} />}
 

@@ -38,12 +38,12 @@ export function WinSheet({ open, onOpenChange, win, onSaved, actions, preset }: 
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent className="max-h-[92vh] rounded-t-[16px] border-0 bg-sheet pt-4">
+        <DrawerContent className="max-h-[92dvh] rounded-t-[16px] border-0 bg-sheet pt-4">
           <DrawerHeader className="text-left">
             <DrawerTitle className="text-[17px] font-semibold tracking-[-0.02em]">{title}</DrawerTitle>
             <DrawerDescription className="text-[13px] text-muted-foreground">{desc}</DrawerDescription>
           </DrawerHeader>
-          <div className="overflow-y-auto px-4 pb-6">{body}</div>
+          <div className="overflow-y-auto px-4">{body}</div>
         </DrawerContent>
       </Drawer>
     );
@@ -180,7 +180,7 @@ function WinForm({ win, onDone, actions, preset }: { win?: Win | null | undefine
           <div className="flex gap-1" role="radiogroup" aria-label="Size">
             {([1, 2, 3, 4, 5] as Size[]).map((n) => (
               <button key={n} type="button" role="radio" aria-checked={size === n} aria-label={`Size ${n}`} onClick={() => setSize(n)}
-                className={cn("text-2xl leading-none transition-colors", n <= size ? "text-coral" : "text-rule hover:text-coral")}>★</button>
+                className={cn("min-h-11 min-w-8 text-2xl leading-none transition-colors", n <= size ? "text-red" : "text-muted-foreground/40 hover:text-red")}>★</button>
             ))}
           </div>
         </fieldset>
@@ -215,7 +215,7 @@ function WinForm({ win, onDone, actions, preset }: { win?: Win | null | undefine
       )}
       {error && <p role="alert" className="label-mono text-red">{error}</p>}
       <Perf className="my-4" />
-      <div className="flex items-center justify-between gap-2">
+      <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-2 bg-sheet px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:px-0 sm:pb-0">
         {win ? (
           <Button type="button" variant="ghost" className="text-red" onClick={() => setConfirm(true)}>Delete</Button>
         ) : <span className="label-mono text-muted-foreground hidden sm:inline">⌘/Ctrl + Enter</span>}

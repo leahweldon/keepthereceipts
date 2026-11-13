@@ -83,8 +83,11 @@ export function CommandPalette() {
   const showErr = errors.length > 0 && (submitted || parsed.type !== "error" || !errors.every((x) => x === "Add a title."));
 
   return (
+    <>
+    <button type="button" onClick={() => setOpen(true)} aria-label="Open command palette to log an item"
+      className="no-print fixed bottom-5 right-5 z-30 grid size-14 place-items-center rounded-full bg-foreground text-[28px] leading-none text-background shadow-[var(--receipt-shadow)] sm:hidden">+</button>
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="top-[22%] max-w-xl translate-y-0 gap-0 rounded-[16px] border-0 bg-sheet p-0 shadow-[var(--receipt-shadow)] sm:rounded-[16px] [&>button]:hidden"
+      <DialogContent className="top-3 w-[calc(100%-1.5rem)] max-w-xl translate-y-0 sm:top-[22%] gap-0 rounded-[16px] border-0 bg-sheet p-0 shadow-[var(--receipt-shadow)] sm:rounded-[16px] [&>button]:hidden"
         onOpenAutoFocus={(e) => { e.preventDefault(); ref.current?.focus(); }}>
         <DialogTitle className="sr-only">Command palette</DialogTitle>
         <DialogDescription className="sr-only">Log an item or type a slash command.</DialogDescription>
@@ -100,5 +103,6 @@ export function CommandPalette() {
         </div>
       </DialogContent>
     </Dialog>
+    </>
   );
 }

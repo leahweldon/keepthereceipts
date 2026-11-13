@@ -100,7 +100,7 @@
   --on-red: oklch(1 0 0);
   --success: oklch(0.630 0.095 160);  /* #4E9E78 */
   --refund-bg: oklch(0.920 0.035 45); /* #FBE3D9 */
-  --refund-fg: oklch(0.560 0.140 40); /* #C9603F */
+  --refund-fg: oklch(0.500 0.140 40); /* darkened from #C9603F for AA on refund chip */
   --glow-peach: #FFD3BE;
   --glow-lilac: #DCD3FF;
   --glow-mint: #C9EEDD;
@@ -144,7 +144,7 @@
   --destructive-foreground: var(--on-red);
   --border: var(--rule);
   --input: var(--rule);
-  --ring: var(--coral);
+  --ring: var(--red); /* AA focus ring (coral is only 2.6:1) */
   --chart-1: var(--ink);
   --chart-2: var(--coral);
   --chart-3: var(--muted-ink);
@@ -253,4 +253,11 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-paper-feed { animation: none !important; clip-path: none !important; }
   .animate-paper-feed::after { display: none !important; }
+}
+
+/* Visible focus for every interactive element (a11y pass). */
+@layer base {
+  :where(a, button, [role="radio"], [role="button"], summary, input[type="checkbox"]):focus-visible {
+    outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px;
+  }
 }
