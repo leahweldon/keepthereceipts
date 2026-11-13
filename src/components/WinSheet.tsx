@@ -13,6 +13,17 @@ import { today } from "@/lib/stats";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { cn } from "@/lib/utils";
 import { Perf, TextToggle } from "./Paper";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { Sharpened } from "@/lib/review-draft";
+
+const SHARPEN_MSG: Record<string, string> = {
+  daily_limit: "That's 10 AI uses for today. Fresh ones tomorrow.",
+  busy: "The AI is busy, try again in a minute.",
+  credits: "AI credits have run out for this workspace.",
+  auth: "Sign in again to use AI.",
+  not_found: "Save this item first, then sharpen it.",
+};
 
 export type WinActions = { save: (w: Win, isNew: boolean) => Promise<void>; remove: (id: string) => Promise<void> };
 type Props = { open: boolean; onOpenChange: (o: boolean) => void; win?: Win | null; onSaved?: (id: string) => void; actions: WinActions };
@@ -73,6 +84,26 @@ function WinForm({ win, onDone, actions }: { win?: Win | null | undefined; onDon
   const [kind, setKind] = useState<Kind>(win?.kind ?? "win");
   const [shared, setShared] = useState(win?.visibility === "shared");
   const [busy, setBusy] = useState(false);
+  const qc = useQueryClient();
+  const [sharp, setSharp] = useState<Sharpened | null>(null);
+  const [sharpBusy, setSharpBusy] = useState(false);
+  const [sharpErr, setSharpErr] = useState("");
+  const sharpen = async () => {
+    if (!win || sharpBusy) return;
+    setSharpBusy(true); setSharpErr(""); setSharp(null);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const res = await fetch("/api/review-draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token ?? ""}` },
+        body: JSON.stringify({ mode: "sharpen", id: win.id }),
+      });
+      const j = await res.json().catch(() => ({})) as Partial<Sharpened> & { code?: string };
+      if (!res.ok || !j.title) setSharpErr(SHARPEN_MSG[j.code ?? ""] ?? "Couldn't sharpen this. Try again.");
+      else setSharp(j as Sharpened);
+    } catch { setSharpErr("Couldn't sharpen this. Try again."); }
+    finally { setSharpBusy(false); void qc.invalidateQueries({ queryKey: ["ai_usage"] }); }
+  };
   const kinds: Kind[] = win?.kind === "to_try" ? ["to_try", "win", "refund"] : ["win", "refund"];
 
   useEffect(() => setError(""), [t, tags]);
@@ -115,8 +146,28 @@ function WinForm({ win, onDone, actions }: { win?: Win | null | undefined; onDon
         ))}
       </div>
       <Field label="Title" htmlFor="w-title" hint={`${t.length}/${TITLE_MAX}`}>
-        <Input id="w-title" autoFocus maxLength={TITLE_MAX} value={t} onChange={(e) => setT(e.target.value)} placeholder="Shipped the new onboarding flow" className="h-12 text-[20px]" />
+        <div className="flex items-center gap-2">
+          <Input id="w-title" autoFocus maxLength={TITLE_MAX} value={t} onChange={(e) => setT(e.target.value)} placeholder="Shipped the new onboarding flow" className="h-12 text-[20px]" />
+          {win && (
+            <Button type="button" variant="outline" size="sm" onClick={() => void sharpen()} disabled={sharpBusy} className="shrink-0" title="Suggest a clearer title with AI">
+              {sharpBusy ? "Sharpening…" : "Sharpen ✦"}
+            </Button>
+          )}
+        </div>
       </Field>
+      {sharpErr && <p role="alert" className="text-[13px] text-red">{sharpErr}</p>}
+      {sharp && (
+        <div className="space-y-2 rounded-[12px] bg-card p-4 shadow-[var(--receipt-shadow)]" aria-live="polite">
+          <p className="label-mono text-muted-foreground">Suggestion</p>
+          <p className="text-[16px] font-semibold tracking-[-0.01em]">{sharp.title}</p>
+          {sharp.impact && <p className="text-[14px]">{sharp.impact}</p>}
+          {sharp.question && <p className="font-mono text-[12px] text-muted-foreground">{sharp.question}</p>}
+          <div className="flex gap-2 pt-1">
+            <Button type="button" size="sm" onClick={() => { setT(sharp.title.slice(0, TITLE_MAX)); if (sharp.impact) setImpact(sharp.impact); setSharp(null); }}>Use this</Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setSharp(null)}>Dismiss</Button>
+          </div>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-4">
         <Field label="Date" htmlFor="w-date">
           <Input id="w-date" type="date" value={date} max={today()} onChange={(e) => e.target.value && setDate(e.target.value)} className="font-mono text-sm" />

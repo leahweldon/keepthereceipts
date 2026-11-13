@@ -19,3 +19,19 @@ describe("AI review draft rules", () => {
     expect(draftRequest.safeParse({ from: "2026-12-01", to: "2026-11-30", format: "cv" }).success).toBe(false);
   });
 });
+
+import { parseSharpen, sharpenRequest, SHARPEN_SYSTEM } from "@/lib/review-draft";
+describe("sharpen", () => {
+  it("accepts only mode + id", () => {
+    const id = "6f1c2b9e-1a2b-4c3d-8e9f-0a1b2c3d4e5f";
+    expect(sharpenRequest.safeParse({ mode: "sharpen", id }).success).toBe(true);
+    expect(sharpenRequest.safeParse({ mode: "sharpen", id, title: "x" }).success).toBe(false);
+  });
+  it("caps title at 80 chars", () => {
+    const r = parseSharpen(JSON.stringify({ title: "a".repeat(120), impact: "i", question: "q?" }));
+    expect(r?.title.length).toBe(80);
+  });
+  it("keeps the no-invented-numbers rule", () => {
+    expect(SHARPEN_SYSTEM).toContain("[add number]");
+  });
+});

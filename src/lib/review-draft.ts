@@ -39,3 +39,34 @@ export function buildPrompt(items: DraftItem[], format: DraftFormat, from: strin
   });
   return { system: SYSTEM_PROMPT, user: `${FORMAT_INSTRUCTION[format]}\n\nPeriod: ${from} to ${to}.\nItems:\n${lines.join("\n")}`, count: used.length };
 }
+
+export const SHARPEN_TITLE_MAX = 80;
+export const sharpenRequest = z.object({ mode: z.literal("sharpen"), id: z.string().uuid() }).strict();
+export const sharpenResult = z.object({
+  title: z.string().min(1).transform((s) => s.trim().slice(0, SHARPEN_TITLE_MAX)),
+  impact: z.string().transform((s) => s.trim().slice(0, 280)),
+  question: z.string().transform((s) => s.trim().slice(0, 160)),
+});
+export type Sharpened = z.infer<typeof sharpenResult>;
+
+export const SHARPEN_SYSTEM = [
+  "You help someone tighten one entry in their work log.",
+  "Use British/Irish spelling. Plain and specific, no hype words.",
+  "Never invent numbers, metrics, names or outcomes. Use only facts given.",
+  'Where a metric would help but none is given, write "[add number]".',
+  `Reply with JSON only: {"title": string, "impact": string, "question": string}.`,
+  `title: a clearer, impact-first, past-tense title, at most ${SHARPEN_TITLE_MAX} characters.`,
+  "impact: one suggested impact line.",
+  'question: one short question that would help them add a missing fact, e.g. "Roughly how many users did this affect?"',
+].join("\n");
+
+export function buildSharpenPrompt(i: DraftItem) {
+  return `Item (${i.kind}${i.kind === "refund" ? ", a mistake and what was learned" : ""}), tags [${i.tags.join(", ")}], size ${i.size}/5\nTitle: ${i.title}\nImpact: ${i.impact ?? "(none)"}\nWith: ${i.who ?? "(none)"}`;
+}
+
+/** Pulls the first JSON object out of model text. */
+export function parseSharpen(text: string): Sharpened | null {
+  const m = text.match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  try { const r = sharpenResult.safeParse(JSON.parse(m[0])); return r.success ? r.data : null; } catch { return null; }
+}
