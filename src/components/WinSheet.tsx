@@ -38,12 +38,12 @@ export function WinSheet({ open, onOpenChange, win, onSaved, actions, preset }: 
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent className="max-h-[92vh] rounded-t-[16px] border-0 bg-sheet pt-4">
+        <DrawerContent className="max-h-[92dvh] rounded-t-[16px] border-0 bg-sheet pt-4">
           <DrawerHeader className="text-left">
             <DrawerTitle className="text-[17px] font-semibold tracking-[-0.02em]">{title}</DrawerTitle>
             <DrawerDescription className="text-[13px] text-muted-foreground">{desc}</DrawerDescription>
           </DrawerHeader>
-          <div className="overflow-y-auto px-4 pb-6">{body}</div>
+          <div className="overflow-y-auto px-4">{body}</div>
         </DrawerContent>
       </Drawer>
     );
@@ -180,7 +180,7 @@ function WinForm({ win, onDone, actions, preset }: { win?: Win | null | undefine
           <div className="flex gap-1" role="radiogroup" aria-label="Size">
             {([1, 2, 3, 4, 5] as Size[]).map((n) => (
               <button key={n} type="button" role="radio" aria-checked={size === n} aria-label={`Size ${n}`} onClick={() => setSize(n)}
-                className={cn("text-2xl leading-none transition-colors", n <= size ? "text-coral" : "text-rule hover:text-coral")}>★</button>
+                className={cn("text-2xl leading-none transition-colors", n <= size ? "text-red" : "text-muted-foreground/40 hover:text-red")}>★</button>
             ))}
           </div>
         </fieldset>

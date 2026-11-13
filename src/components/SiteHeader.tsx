@@ -53,8 +53,8 @@ export function SiteHeader() {
           <DublinClock />
           <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE))} aria-label="Open command palette"
             className="hidden rounded-full bg-sheet px-2 py-0.5 font-mono text-[11px] text-muted-foreground hover:text-foreground sm:inline-block">⌘K</button>
-          <button type="button" onClick={toggleTheme} aria-label="Toggle dark mode" className="text-[15px] text-muted-foreground hover:text-foreground">◐</button>
-          <button type="button" className="text-[13px] sm:hidden" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>Menu</button>
+          <button type="button" onClick={toggleTheme} aria-label="Toggle dark mode" className="grid min-h-11 min-w-11 place-items-center text-[15px] text-muted-foreground hover:text-foreground sm:min-h-0 sm:min-w-0">◐</button>
+          <button type="button" className="min-h-11 px-2 text-[13px] sm:hidden" aria-expanded={menu} aria-controls="mobile-nav" onClick={() => setMenu((m) => !m)}>Menu</button>
           {ready && (user ? (
             <DropdownMenu>
               <DropdownMenuTrigger className="text-[13px] hover:text-red">Account ▾</DropdownMenuTrigger>
@@ -69,8 +69,10 @@ export function SiteHeader() {
         </div>
       </div>
       {menu && (
-        <nav aria-label="Main mobile" className="mx-5 mb-2 rounded-[14px] bg-sheet px-4 py-3 sm:hidden">
-          <ul className="flex flex-col gap-2">{links()}</ul>
+        <nav id="mobile-nav" aria-label="Main mobile" className="mx-5 mb-2 rounded-[14px] bg-sheet px-4 py-3 sm:hidden">
+          <ul className="flex flex-col">{NAV.map((n) => (
+            <li key={n.to}><Link to={n.to} activeOptions={{ exact: true }} className={`${linkCls} flex min-h-11 items-center`} onClick={() => setMenu(false)}>{n.label}</Link></li>
+          ))}</ul>
         </nav>
       )}
     </header>

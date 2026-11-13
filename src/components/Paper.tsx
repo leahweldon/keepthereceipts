@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 export const Perf = ({ className }: { className?: string }) => <hr className={cn("perf", className)} />;
 
 export const Stars = ({ n }: { n: number }) => (
-  <span className="shrink-0 font-mono text-[11px] tracking-[0.1em] text-coral" role="img" aria-label={`size ${n} of 5`}>{"★".repeat(n)}</span>
+  <span className="shrink-0 font-mono text-[11px] tracking-[0.1em] text-red" role="img" aria-label={`size ${n} of 5`}>{"★".repeat(n)}</span>
 );
 
 /** One receipt line: optional date | title | dotted leader | right side. */

@@ -15,7 +15,7 @@ export function WinLine({ w, n, onEdit, stamps, fresh }: { w: Win; n?: number; o
   return (
     <li className={fresh ? "animate-paper-feed" : undefined}>
       <button type="button" onClick={() => onEdit?.(w)} disabled={!onEdit}
-        className="grid w-full grid-cols-[1.75rem_1fr_auto] items-baseline gap-x-3 rounded-[8px] px-2 py-2 text-left transition-colors enabled:hover:bg-sheet/70 disabled:cursor-default sm:grid-cols-[1.75rem_1fr_auto_auto]">
+        className="grid w-full grid-cols-[1.75rem_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 rounded-[8px] px-2 py-2 text-left transition-colors enabled:hover:bg-sheet/70 disabled:cursor-default sm:grid-cols-[1.75rem_1fr_auto_auto]">
         <span className={cn("font-mono text-[11px]", refund ? "text-red" : "text-muted-foreground")}>{refund ? "↺" : String(n ?? 0).padStart(2, "0")}</span>
         <span className="min-w-0 text-[13px] leading-snug">
           <span className={refund ? "text-muted-foreground" : undefined}>{w.title}</span>
@@ -23,10 +23,10 @@ export function WinLine({ w, n, onEdit, stamps, fresh }: { w: Win; n?: number; o
           {refund && w.impact && <span className="serif-accent ml-1.5 text-[14px]">— {w.impact}</span>}
           {stamps && <StampedBy winId={w.id} stamps={stamps.stamps} names={stamps.names} />}
         </span>
-        <span className="hidden sm:inline">
-          {refund ? <span className="chip chip-refund">refund</span> : w.tags[0] && <span className="chip">{w.tags[0]}</span>}
+        <span className="col-start-2 flex items-center gap-2 sm:contents">
+          <span>{refund ? <span className="chip chip-refund">refund</span> : w.tags[0] && <span className="chip">{w.tags[0]}</span>}</span>
+          <span className="font-mono text-[11px] text-muted-foreground">{dotDate(w.date)}</span>
         </span>
-        <span className="font-mono text-[11px] text-muted-foreground">{dotDate(w.date)}</span>
       </button>
     </li>
   );
