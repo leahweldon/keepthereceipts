@@ -18,7 +18,7 @@ const wins: Win[] = [
 describe("yearStats", () => {
   const s = yearStats(wins, 2026, 4);
   it("counts only this year's wins and refunds", () => expect(s.total).toBe(8));
-  it("top 3 tags with counts", () => expect(s.topTags).toEqual([{ tag: "led", count: 3 }, { tag: "shipped", count: 3 }, { tag: "learned", count: 2 }].sort((a, b) => b.count - a.count || (a.tag === "shipped" ? -1 : 1))));
+  it("top 3 tags with counts", () => expect(s.topTags).toEqual([{ tag: "shipped", count: 3 }, { tag: "led", count: 3 }, { tag: "learned", count: 2 }]));
   it("biggest month", () => expect(s.biggestMonth).toEqual({ month: "March", count: 4 }));
   it("longest streak in weeks", () => expect(s.longestStreak).toBe(3));
   it("best refund is the most recent one, with learned line", () => expect(s.bestRefund).toEqual({ title: "Broke prod", learned: "Ship behind a flag" }));

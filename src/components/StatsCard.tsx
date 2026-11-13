@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import type { Win } from "@/lib/types";
 import { biggestTag, currentStreak, quarterStart, toISO } from "@/lib/stats";
 
@@ -21,6 +22,7 @@ export function StatsCard({ wins }: { wins: Win[] }) {
           <dt className="label-mono text-muted-foreground">{k}</dt>
         </div>
       ))}
+      <Link to="/year" className="label-mono col-span-2 justify-self-end text-muted-foreground hover:text-red md:col-span-4">Your year in review →</Link>
     </dl>
   );
 }

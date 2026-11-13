@@ -41,7 +41,7 @@ export function CommandPalette() {
     if (c === "diary") void navigate({ to: "/" });
     else if (c === "tabs") void navigate({ to: "/tabs" });
     else if (c === "review") void navigate({ to: "/review" });
-    else if (c === "year") void navigate({ to: "/review", search: { range: "year" } });
+    else if (c === "year") void navigate({ to: "/year" });
     else if (c === "theme") toggleTheme();
     else if (c === "print") setTimeout(() => window.print(), 200);
   };
