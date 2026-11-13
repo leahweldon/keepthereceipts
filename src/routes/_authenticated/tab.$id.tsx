@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { saveCloudWin, deleteCloudWin } from "@/lib/wins-api";
+import { specialFor } from "@/lib/specials";
+import { WinSheet, type WinActions } from "@/components/WinSheet";
 import { useAuth } from "@/lib/auth-store";
 import { tabQuery, tabWeekQuery, type Profile } from "@/lib/wins-api";
 import { shiftWeek, weekBucket } from "@/lib/week";
@@ -36,6 +39,13 @@ function TabPage() {
   const wk = weekBucket(from, new Date());
   const t = useQuery(tabQuery(id));
   const members = t.data?.members ?? [];
+  const qc = useQueryClient();
+  const [adding, setAdding] = useState(false);
+  const special = specialFor(new Date());
+  const actions = useMemo<WinActions>(() => ({
+    save: async (x, isNew) => { await saveCloudWin(x, uid, isNew); await qc.invalidateQueries({ queryKey: ["wins"] }); await qc.invalidateQueries({ queryKey: ["tab", id] }); },
+    remove: async (wid) => { await deleteCloudWin(wid); await qc.invalidateQueries({ queryKey: ["wins"] }); },
+  }), [uid, qc]);
   const w = useQuery({ ...tabWeekQuery(id, members.map((m) => m.id), wk.from, wk.to), enabled: !!t.data });
 
   if (t.isError) return <ErrorPanel message={t.error.message} onRetry={() => void t.refetch()} />;
@@ -54,6 +64,14 @@ function TabPage() {
         <Link to="/tabs" className="text-[13px] text-muted-foreground hover:text-red">All tabs</Link>
         <Button size="sm" variant="outline" aria-label="Next week" disabled={wk.current} onClick={() => setFrom(shiftWeek(from, 1))}>Next →</Button>
       </div>
+      <section aria-label="Today's special" className="mt-6 flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="label-mono text-muted-foreground">Today's special</p>
+          <p className="font-serif text-[22px] italic leading-tight">{special}</p>
+        </div>
+        <Button size="sm" className="shrink-0" onClick={() => setAdding(true)}>Add one</Button>
+      </section>
+      <WinSheet open={adding} onOpenChange={setAdding} actions={actions} preset={{ shared: true, placeholder: special }} />
       <div className="zigzag mt-5 px-6 sm:px-8">
         <header className="text-center">
           <p className="text-[13px] font-semibold tracking-[0.08em] break-words">TAB: {tab.name.toUpperCase()}</p>
