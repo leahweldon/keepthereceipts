@@ -20,18 +20,21 @@ export type Database = {
           display_name: string
           handle: string
           id: string
+          name_set: boolean
         }
         Insert: {
           created_at?: string
           display_name: string
           handle: string
           id: string
+          name_set?: boolean
         }
         Update: {
           created_at?: string
           display_name?: string
           handle?: string
           id?: string
+          name_set?: boolean
         }
         Relationships: []
       }
