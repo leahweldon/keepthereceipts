@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { AI_DAILY_LIMIT, buildPrompt, draftRequest } from "@/lib/review-draft";
+import { AI_DAILY_LIMIT, buildPrompt, buildSharpenPrompt, draftRequest, parseSharpen, SHARPEN_SYSTEM, sharpenRequest } from "@/lib/review-draft";
 
 const json = (status: number, body: unknown) => Response.json(body, { status });
 
@@ -32,6 +32,31 @@ export const Route = createFileRoute("/api/review-draft")({
 
         let body: unknown;
         try { body = await request.json(); } catch { return json(400, { code: "bad_request" }); }
+        const sharpen = sharpenRequest.safeParse(body);
+        if (sharpen.success) {
+          const { data: item, error: ie } = await supabase.from("wins")
+            .select("date, title, tags, size, impact, who, kind")
+            .eq("id", sharpen.data.id).eq("user_id", uid).maybeSingle();
+          if (ie) return json(500, { code: "db" });
+          if (!item) return json(404, { code: "not_found" });
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { data: n, error: re } = await supabaseAdmin.rpc("use_ai_draft", { _user: uid, _limit: AI_DAILY_LIMIT });
+          if (re) return json(500, { code: "db" });
+          if (n === -1) return json(429, { code: "daily_limit" });
+          const ai = await import("@lovable.dev/ai-gateway");
+          try {
+            const stream = await ai.streamResponse({ model: "openai/gpt-6-astra", instructions: SHARPEN_SYSTEM, input: buildSharpenPrompt(item) }, { signal: request.signal });
+            let text = "";
+            for await (const ev of stream) if (ev.type === "response.output_text.delta") text += ev.delta;
+            const out = parseSharpen(text);
+            return out ? json(200, out) : json(502, { code: "ai" });
+          } catch (e) {
+            if (e instanceof ai.RateLimitError) return json(429, { code: "busy" });
+            if (e instanceof ai.PaymentRequiredError) return json(402, { code: "credits" });
+            console.error("sharpen", e);
+            return json(500, { code: "ai" });
+          }
+        }
         const parsed = draftRequest.safeParse(body);
         if (!parsed.success) return json(400, { code: "bad_request" });
         const { from, to, format } = parsed.data;
