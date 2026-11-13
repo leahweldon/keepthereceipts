@@ -13,7 +13,7 @@ const dotDate = (iso: string) => ddmm(iso).replace("/", ".");
 export function WinLine({ w, n, onEdit, stamps, fresh }: { w: Win; n?: number; onEdit?: ((w: Win) => void) | undefined; stamps?: StampInfo | undefined; fresh?: boolean }) {
   const refund = w.kind === "refund";
   return (
-    <li className={fresh ? "animate-slide-in" : undefined}>
+    <li className={fresh ? "animate-paper-feed" : undefined}>
       <button type="button" onClick={() => onEdit?.(w)} disabled={!onEdit}
         className="grid w-full grid-cols-[1.75rem_1fr_auto] items-baseline gap-x-3 rounded-[8px] px-2 py-2 text-left transition-colors enabled:hover:bg-sheet/70 disabled:cursor-default sm:grid-cols-[1.75rem_1fr_auto_auto]">
         <span className={cn("font-mono text-[11px]", refund ? "text-red" : "text-muted-foreground")}>{refund ? "↺" : String(n ?? 0).padStart(2, "0")}</span>

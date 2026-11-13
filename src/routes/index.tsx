@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRoll } from "@/hooks/use-roll";
 import { useAuth } from "@/lib/auth-store";
+import { PRINTED_EVENT } from "@/lib/printer";
 import { isWinItem, type Tag, type Win } from "@/lib/types";
 import { deleteCloudWin, insertPrivate, myStampsQuery, saveCloudWin } from "@/lib/wins-api";
 import { makeSampleWins } from "@/lib/sample-data";
@@ -48,6 +49,11 @@ function Index() {
   const [editing, setEditing] = useState<Win | null>(null);
   const [filter, setFilter] = useState<Tag | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => { const id = (e as CustomEvent<string>).detail; if (id) setFresh(id); };
+    window.addEventListener(PRINTED_EVENT, on);
+    return () => window.removeEventListener(PRINTED_EVENT, on);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

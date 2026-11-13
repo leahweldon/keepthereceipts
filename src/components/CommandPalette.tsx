@@ -9,6 +9,7 @@ import { saveCloudWin } from "@/lib/wins-api";
 import { newId } from "@/lib/store";
 import { today } from "@/lib/stats";
 import { toggleTheme } from "@/lib/theme";
+import { announcePrinted } from "@/lib/printer";
 
 export const OPEN_PALETTE = "receipts:palette";
 const LAST_KEY = "receipts.lastCommand";
@@ -56,11 +57,13 @@ export function CommandPalette() {
     if (!i.tags.length) return;
     setBusy(true);
     try {
+      const id = newId();
       await saveCloudWin({
-        id: newId(), date: today(), title: i.title, tags: i.tags, size: i.size, who: i.who,
+        id, date: today(), title: i.title, tags: i.tags, size: i.size, who: i.who,
         createdAt: new Date().toISOString(), kind: i.kind, visibility: i.shared ? "shared" : "private",
       }, user.id, true);
       await qc.invalidateQueries({ queryKey: ["wins"] });
+      announcePrinted(id);
       toast.success(i.kind === "refund" ? "Refund logged" : "Receipt logged");
       setOpen(false);
     } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't save. Try again."); }

@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Switch } from "@/components/ui/switch";
+import { playPrinter, printerSoundOn, setPrinterSound } from "@/lib/printer";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -88,6 +90,7 @@ function Settings() {
     <div className="mx-auto max-w-[720px] space-y-3">
       <div className="mb-8"><PageHead sub={`${wins.length} items in your account. Everything is private unless you share it to your tabs.`}>Your <em>data.</em></PageHead></div>
       <NameRow uid={uid} />
+      <SoundRow />
       <Row title="Export" desc="Download everything as a JSON file — your backup.">
         <Button variant="outline" onClick={doExport}>Export JSON</Button>
       </Row>
@@ -128,6 +131,16 @@ function NameRow({ uid }: { uid: string }) {
     <Row title="Display name" desc="What friends see on your tabs and stamps.">
       <Input value={value} maxLength={NAME_MAX} onChange={(e) => setName(e.target.value)} aria-label="Display name" className="w-44" />
       <Button onClick={save} disabled={name === null}>Save</Button>
+    </Row>
+  );
+}
+
+function SoundRow() {
+  const [on, setOn] = useState(true);
+  useEffect(() => setOn(printerSoundOn()), []);
+  return (
+    <Row title="Printer sound" desc="A soft print sound when you save an item. Off when your device asks for reduced motion.">
+      <Switch aria-label="Printer sound" checked={on} onCheckedChange={(v) => { setOn(v); setPrinterSound(v); if (v) playPrinter(); }} />
     </Row>
   );
 }

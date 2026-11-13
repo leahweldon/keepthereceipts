@@ -16,6 +16,7 @@ import { Perf, TextToggle } from "./Paper";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Sharpened } from "@/lib/review-draft";
+import { announcePrinted } from "@/lib/printer";
 
 const SHARPEN_MSG: Record<string, string> = {
   daily_limit: "That's 10 AI uses for today. Fresh ones tomorrow.",
@@ -122,6 +123,7 @@ function WinForm({ win, onDone, actions }: { win?: Win | null | undefined; onDon
         createdAt: win?.createdAt ?? new Date().toISOString(),
         kind, visibility: kind !== "to_try" && shared ? "shared" : "private",
       }, !win);
+      if (win) announcePrinted(""); else announcePrinted(id);
       toast.success(win ? "Receipt updated" : "Receipt logged");
       onDone(id);
     } catch (err) {
