@@ -27,13 +27,14 @@ const SHARPEN_MSG: Record<string, string> = {
 };
 
 export type WinActions = { save: (w: Win, isNew: boolean) => Promise<void>; remove: (id: string) => Promise<void> };
-type Props = { open: boolean; onOpenChange: (o: boolean) => void; win?: Win | null; onSaved?: (id: string) => void; actions: WinActions };
+export type WinPreset = { shared?: boolean; placeholder?: string };
+type Props = { open: boolean; onOpenChange: (o: boolean) => void; win?: Win | null; onSaved?: (id: string) => void; actions: WinActions; preset?: WinPreset };
 
-export function WinSheet({ open, onOpenChange, win, onSaved, actions }: Props) {
+export function WinSheet({ open, onOpenChange, win, onSaved, actions, preset }: Props) {
   const isMobile = useIsMobile();
   const title = win ? "Edit item" : "Add item";
   const desc = "What did you do? Keep it short.";
-  const body = <WinForm key={win?.id ?? "new" + String(open)} win={win} actions={actions} onDone={(id) => { onOpenChange(false); if (id) onSaved?.(id); }} />;
+  const body = <WinForm key={win?.id ?? "new" + String(open)} win={win} actions={actions} preset={preset} onDone={(id) => { onOpenChange(false); if (id) onSaved?.(id); }} />;
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
@@ -72,7 +73,7 @@ function Field({ label, htmlFor, children, hint }: { label: string; htmlFor?: st
   );
 }
 
-function WinForm({ win, onDone, actions }: { win?: Win | null | undefined; onDone: (id?: string) => void; actions: WinActions }) {
+function WinForm({ win, onDone, actions, preset }: { win?: Win | null | undefined; onDone: (id?: string) => void; actions: WinActions; preset?: WinPreset | undefined }) {
   const [t, setT] = useState(win?.title ?? "");
   const [date, setDate] = useState(win?.date ?? today());
   const [tags, setTags] = useState<Tag[]>(win?.tags ?? []);
@@ -83,7 +84,7 @@ function WinForm({ win, onDone, actions }: { win?: Win | null | undefined; onDon
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [kind, setKind] = useState<Kind>(win?.kind ?? "win");
-  const [shared, setShared] = useState(win?.visibility === "shared");
+  const [shared, setShared] = useState(win ? win.visibility === "shared" : !!preset?.shared);
   const [busy, setBusy] = useState(false);
   const qc = useQueryClient();
   const [sharp, setSharp] = useState<Sharpened | null>(null);
@@ -149,7 +150,7 @@ function WinForm({ win, onDone, actions }: { win?: Win | null | undefined; onDon
       </div>
       <Field label="Title" htmlFor="w-title" hint={`${t.length}/${TITLE_MAX}`}>
         <div className="flex items-center gap-2">
-          <Input id="w-title" autoFocus maxLength={TITLE_MAX} value={t} onChange={(e) => setT(e.target.value)} placeholder="Shipped the new onboarding flow" className="h-12 text-[20px]" />
+          <Input id="w-title" autoFocus maxLength={TITLE_MAX} value={t} onChange={(e) => setT(e.target.value)} placeholder={preset?.placeholder ?? "Shipped the new onboarding flow"} className="h-12 text-[20px]" />
           {win && (
             <Button type="button" variant="outline" size="sm" onClick={() => void sharpen()} disabled={sharpBusy} className="shrink-0" title="Suggest a clearer title with AI">
               {sharpBusy ? "Sharpening…" : "Sharpen ✦"}
