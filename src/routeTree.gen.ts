@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ReviewRouteImport } from './routes/review'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as YearRouteImport } from './routes/year'
 import { Route as AuthenticatedTabsRouteImport } from './routes/_authenticated/tabs'
 import { Route as ApiReviewDraftRouteImport } from './routes/api/review-draft'
 import { Route as JoinCodeRouteImport } from './routes/join.$code'
@@ -49,6 +50,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const YearRoute = YearRouteImport.update({
+  id: '/year',
+  path: '/year',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedTabsRoute = AuthenticatedTabsRouteImport.update({
   id: '/tabs',
   path: '/tabs',
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/review': typeof ReviewRoute
   '/settings': typeof SettingsRoute
+  '/year': typeof YearRoute
   '/tabs': typeof AuthenticatedTabsRoute
   '/api/review-draft': typeof ApiReviewDraftRoute
   '/join/$code': typeof JoinCodeRoute
@@ -87,6 +94,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/review': typeof ReviewRoute
   '/settings': typeof SettingsRoute
+  '/year': typeof YearRoute
   '/tabs': typeof AuthenticatedTabsRoute
   '/api/review-draft': typeof ApiReviewDraftRoute
   '/join/$code': typeof JoinCodeRoute
@@ -100,6 +108,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/review': typeof ReviewRoute
   '/settings': typeof SettingsRoute
+  '/year': typeof YearRoute
   '/_authenticated/tabs': typeof AuthenticatedTabsRoute
   '/api/review-draft': typeof ApiReviewDraftRoute
   '/join/$code': typeof JoinCodeRoute
@@ -113,6 +122,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/review'
     | '/settings'
+    | '/year'
     | '/tabs'
     | '/api/review-draft'
     | '/join/$code'
@@ -124,6 +134,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/review'
     | '/settings'
+    | '/year'
     | '/tabs'
     | '/api/review-draft'
     | '/join/$code'
@@ -136,6 +147,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/review'
     | '/settings'
+    | '/year'
     | '/_authenticated/tabs'
     | '/api/review-draft'
     | '/join/$code'
@@ -149,6 +161,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ReviewRoute: typeof ReviewRoute
   SettingsRoute: typeof SettingsRoute
+  YearRoute: typeof YearRoute
   ApiReviewDraftRoute: typeof ApiReviewDraftRoute
   JoinCodeRoute: typeof JoinCodeRoute
 }
@@ -195,6 +208,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/year': {
+      id: '/year'
+      path: '/year'
+      fullPath: '/year'
+      preLoaderRoute: typeof YearRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/tabs': {
@@ -248,6 +268,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ReviewRoute: ReviewRoute,
   SettingsRoute: SettingsRoute,
+  YearRoute: YearRoute,
   ApiReviewDraftRoute: ApiReviewDraftRoute,
   JoinCodeRoute: JoinCodeRoute,
 }
