@@ -37,9 +37,9 @@ const RANGES: { key: RangeKey; label: string }[] = [
 function Review() {
   const roll = useRoll();
   const wins = roll.wins.filter(isWinItem);
-  const { range } = Route.useSearch();
-  const [key, setKey] = useState<RangeKey>(range === "year" ? "year" : "quarter");
-  useEffect(() => { if (range === "year") setKey("year"); }, [range]);
+  const { range: searchRange } = Route.useSearch();
+  const [key, setKey] = useState<RangeKey>(searchRange === "year" ? "year" : "quarter");
+  useEffect(() => { if (searchRange === "year") setKey("year"); }, [searchRange]);
   const [custom, setCustom] = useState(() => rangeFor("quarter", new Date()));
   const ref = useRef<HTMLDivElement>(null);
   const range = key === "custom" ? custom : rangeFor(key, new Date());
