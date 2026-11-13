@@ -81,7 +81,7 @@ export function CommandPalette() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="top-[22%] max-w-xl translate-y-0 gap-0 rounded-[16px] border-0 bg-card p-0 shadow-[var(--receipt-shadow)] sm:rounded-[16px] [&>button]:hidden"
+      <DialogContent className="top-[22%] max-w-xl translate-y-0 gap-0 rounded-[16px] border-0 bg-sheet p-0 shadow-[var(--receipt-shadow)] sm:rounded-[16px] [&>button]:hidden"
         onOpenAutoFocus={(e) => { e.preventDefault(); ref.current?.focus(); }}>
         <DialogTitle className="sr-only">Command palette</DialogTitle>
         <DialogDescription className="sr-only">Log an item or type a slash command.</DialogDescription>
