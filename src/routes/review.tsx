@@ -7,6 +7,7 @@ import { LoadingPanel } from "@/components/States";
 import { fmtLong, inRange, rangeFor, today, type RangeKey } from "@/lib/stats";
 import { toMarkdown, toPlainText } from "@/lib/receipt-format";
 import { Receipt } from "@/components/Receipt";
+import { AiDraftControls, AiDraftOutput, useAiDraft } from "@/components/AiDraft";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageHead, Perf, TextToggle } from "@/components/Paper";
@@ -40,6 +41,7 @@ function Review() {
   const ref = useRef<HTMLDivElement>(null);
   const range = key === "custom" ? custom : rangeFor(key, new Date());
   const selected = inRange(wins, range.from, range.to);
+  const ai = useAiDraft(roll.status === "demo" ? null : roll.userId ?? null, range.from, range.to);
   const label = `${fmtLong(range.from)} – ${fmtLong(range.to)}`;
 
   const copy = async (text: string, what: string) => {
@@ -77,9 +79,11 @@ function Review() {
           <Button variant="outline" onClick={download}>Download PNG</Button>
           <Button onClick={() => window.print()}>Print</Button>
         </div>
+        <AiDraftControls d={ai} />
       </div>
       {roll.status === "demo" && <p className="no-print label-mono text-center text-red">Demo receipt from sample data — sign in to print your own.</p>}
       {roll.status === "loading" ? <LoadingPanel /> : <Receipt ref={ref} wins={selected} rangeLabel={label} />}
+      <AiDraftOutput d={ai} />
     </div>
   );
 }

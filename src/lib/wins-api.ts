@@ -164,3 +164,14 @@ export async function setDisplayName(uid: string, name: string) {
   const { error } = await supabase.from("profiles").update({ display_name: n, name_set: true }).eq("id", uid);
   if (error) throw error;
 }
+
+export const aiUsageQuery = (uid: string) =>
+  queryOptions({
+    queryKey: ["ai_usage", uid],
+    queryFn: async () => {
+      const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Dublin" }).format(new Date());
+      const { data, error } = await supabase.from("ai_usage").select("count").eq("user_id", uid).eq("day", day).maybeSingle();
+      if (error) throw error;
+      return data?.count ?? 0;
+    },
+  });

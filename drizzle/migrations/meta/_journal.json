@@ -15,6 +15,13 @@
       "when": 1794528215361,
       "tag": "0001_profile_name_set",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794528387931,
+      "tag": "0002_ai_usage",
+      "breakpoints": true
     }
   ]
 }

@@ -34,3 +34,4 @@ use the editor.
 - `src/lib/store.ts` (localStorage) is only for the legacy browser roll that gets imported on first sign-in; components read the account roll via `useRoll()` (sample data when signed out).
 - Auth state comes from `useAuth()` in `src/lib/auth-store.ts` (the single onAuthStateChange listener) so SSR renders a neutral loading state.
 - Social actions (create/join tab, steal) run as SECURITY DEFINER RPCs that take the user only from auth.uid() — never trust a client-supplied user id.
+- AI review drafting runs only in the server route src/routes/api/review-draft.ts: it verifies the bearer user, reads that user's items server-side and counts usage via a service-role-only RPC — never accept item text from the client.
