@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-store";
 import { toggleTheme } from "@/lib/theme";
+import { OPEN_PALETTE } from "./CommandPalette";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const NAV = [
@@ -50,6 +51,8 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center justify-end gap-4">
           <DublinClock />
+          <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE))} aria-label="Open command palette"
+            className="hidden rounded-full bg-sheet px-2 py-0.5 font-mono text-[11px] text-muted-foreground hover:text-foreground sm:inline-block">⌘K</button>
           <button type="button" onClick={toggleTheme} aria-label="Toggle dark mode" className="text-[15px] text-muted-foreground hover:text-foreground">◐</button>
           <button type="button" className="text-[13px] sm:hidden" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>Menu</button>
           {ready && (user ? (
