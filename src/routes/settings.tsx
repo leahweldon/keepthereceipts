@@ -6,7 +6,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { exportJson, parseStore } from "@/lib/store";
 import { makeSampleWins } from "@/lib/sample-data";
 import { useRoll } from "@/hooks/use-roll";
-import { deleteAllMine, insertPrivate } from "@/lib/wins-api";
+import { deleteAllMine, insertPrivate, myProfileQuery, NAME_MAX, setDisplayName } from "@/lib/wins-api";
+import { useQuery } from "@tanstack/react-query";
+import { Input } from "@/components/ui/input";
 import { LoadingPanel } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -85,6 +87,7 @@ function Settings() {
   return (
     <div className="mx-auto max-w-[720px] space-y-3">
       <div className="mb-8"><PageHead sub={`${wins.length} items in your account. Everything is private unless you share it to your tabs.`}>Your <em>data.</em></PageHead></div>
+      <NameRow uid={uid} />
       <Row title="Export" desc="Download everything as a JSON file — your backup.">
         <Button variant="outline" onClick={doExport}>Export JSON</Button>
       </Row>
@@ -109,5 +112,22 @@ function Settings() {
       <ConfirmDialog open={confirmClear} onOpenChange={setConfirmClear} title="Clear everything?" description={`All ${wins.length} wins will be deleted. This can't be undone.`}
         confirmLabel="Clear all" onConfirm={() => guard(() => deleteAllMine(uid), "All items cleared")} />
     </div>
+  );
+}
+
+function NameRow({ uid }: { uid: string }) {
+  const qc = useQueryClient();
+  const p = useQuery(myProfileQuery(uid));
+  const [name, setName] = useState<string | null>(null);
+  const value = name ?? p.data?.display_name ?? "";
+  const save = async () => {
+    try { await setDisplayName(uid, value); setName(null); await qc.invalidateQueries(); toast.success("Name saved"); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't save"); }
+  };
+  return (
+    <Row title="Display name" desc="What friends see on your tabs and stamps.">
+      <Input value={value} maxLength={NAME_MAX} onChange={(e) => setName(e.target.value)} aria-label="Display name" className="w-44" />
+      <Button onClick={save} disabled={name === null}>Save</Button>
+    </Row>
   );
 }

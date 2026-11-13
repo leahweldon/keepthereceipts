@@ -12,6 +12,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { SiteHeader } from "../components/SiteHeader";
+import { NameGate } from "../components/NamePrompt";
 import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -151,7 +152,7 @@ function RootComponent() {
       </div>
       <SiteHeader />
       <main className="mx-auto max-w-[1040px] px-5 pb-24 pt-10">
-        <Outlet />
+        <NameGate><Outlet /></NameGate>
       </main>
       <Toaster />
     </QueryClientProvider>
