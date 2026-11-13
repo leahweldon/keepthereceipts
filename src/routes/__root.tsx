@@ -12,6 +12,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { SiteHeader } from "../components/SiteHeader";
+import { CommandPalette } from "../components/CommandPalette";
 import { NameGate } from "../components/NamePrompt";
 import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
@@ -155,6 +156,7 @@ function RootComponent() {
         <NameGate><Outlet /></NameGate>
       </main>
       <Toaster />
+      <CommandPalette />
     </QueryClientProvider>
   );
 }

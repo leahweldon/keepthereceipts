@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useRoll } from "@/hooks/use-roll";
 import { isWinItem } from "@/lib/types";
@@ -23,6 +23,7 @@ export const Route = createFileRoute("/review")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  validateSearch: (s: Record<string, unknown>): { range?: "year" } => (s["range"] === "year" ? { range: "year" } : {}),
   component: Review,
 });
 
@@ -36,7 +37,9 @@ const RANGES: { key: RangeKey; label: string }[] = [
 function Review() {
   const roll = useRoll();
   const wins = roll.wins.filter(isWinItem);
-  const [key, setKey] = useState<RangeKey>("quarter");
+  const { range: searchRange } = Route.useSearch();
+  const [key, setKey] = useState<RangeKey>(searchRange === "year" ? "year" : "quarter");
+  useEffect(() => { if (searchRange === "year") setKey("year"); }, [searchRange]);
   const [custom, setCustom] = useState(() => rangeFor("quarter", new Date()));
   const ref = useRef<HTMLDivElement>(null);
   const range = key === "custom" ? custom : rangeFor(key, new Date());
