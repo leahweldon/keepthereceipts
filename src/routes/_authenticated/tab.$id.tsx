@@ -43,7 +43,7 @@ function TabPage() {
   const [adding, setAdding] = useState(false);
   const special = specialFor(new Date());
   const actions = useMemo<WinActions>(() => ({
-    save: async (x, isNew) => { await saveCloudWin(x, uid, isNew); await qc.invalidateQueries({ queryKey: ["wins"] }); await qc.invalidateQueries({ queryKey: ["tab-week"] }); },
+    save: async (x, isNew) => { await saveCloudWin(x, uid, isNew); await qc.invalidateQueries({ queryKey: ["wins"] }); await qc.invalidateQueries({ queryKey: ["tab", id] }); },
     remove: async (wid) => { await deleteCloudWin(wid); await qc.invalidateQueries({ queryKey: ["wins"] }); },
   }), [uid, qc]);
   const w = useQuery({ ...tabWeekQuery(id, members.map((m) => m.id), wk.from, wk.to), enabled: !!t.data });
