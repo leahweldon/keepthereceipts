@@ -146,3 +146,21 @@ export async function addStamp(winId: string, kind: StampKind, userId: string) {
 export async function removeStamp(winId: string, kind: StampKind, userId: string) {
   fail((await supabase.from("stamps").delete().eq("win_id", winId).eq("kind", kind).eq("user_id", userId)).error);
 }
+
+export const NAME_MAX = 30;
+export const myProfileQuery = (uid: string) =>
+  queryOptions({
+    queryKey: ["profile", uid],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("profiles").select("id, display_name, name_set").eq("id", uid).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export async function setDisplayName(uid: string, name: string) {
+  const n = name.trim().slice(0, NAME_MAX);
+  if (!n) throw new Error("Type a name first.");
+  const { error } = await supabase.from("profiles").update({ display_name: n, name_set: true }).eq("id", uid);
+  if (error) throw error;
+}
