@@ -239,3 +239,6 @@
   .no-print { display: none !important; }
   .print-area { margin: 0 auto; box-shadow: none; }
 }
+
+@keyframes print-out { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@utility printing { animation: print-out 1.4s steps(6) infinite; }
