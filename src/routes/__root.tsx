@@ -84,8 +84,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
+    // Each content route, / included, must still set its own head(). og:image and twitter:image are
+    // set here on purpose: this roll's share picture is the same on every page.
     meta: [
       { name: "theme-color", content: "#F7F5F2" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
@@ -99,7 +99,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Receipts — a win diary" },
       { property: "og:description", content: "Log your wins at work so you have the receipts at review time." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://keepthereceipts.lovable.app" },
+      { property: "og:image", content: "https://keepthereceipts.lovable.app/og.png" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://keepthereceipts.lovable.app/og.png" },
     ],
     links: [
       {
