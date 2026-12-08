@@ -20,6 +20,7 @@ export type Database = {
           day: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           day: string
@@ -40,6 +41,7 @@ export type Database = {
           id: string
           name_set: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name: string
@@ -63,6 +65,7 @@ export type Database = {
           user_id: string
           win_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           kind: string
@@ -91,6 +94,7 @@ export type Database = {
           tab_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           joined_at?: string
           tab_id: string
@@ -119,6 +123,7 @@ export type Database = {
           invite_code: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -151,6 +156,7 @@ export type Database = {
           visibility: string
           who: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
