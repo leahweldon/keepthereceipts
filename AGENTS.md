@@ -36,3 +36,4 @@ use the editor.
 - Social actions (create/join tab, steal) run as SECURITY DEFINER RPCs that take the user only from auth.uid() — never trust a client-supplied user id.
 - AI review drafting runs only in the server route src/routes/api/review-draft.ts: it verifies the bearer user, reads that user's items server-side and counts usage via a service-role-only RPC — never accept item text from the client.
 - PWA: service worker comes only from vite-plugin-pwa (generateSW, static assets + network-first pages, no API/auth caching) and registers only via src/lib/pwa.ts, which refuses dev/preview/iframes — stale workers in preview break the editor.
+- Home canvas sampling, drawing and browser lifecycles live in `src/lib/halftone.ts`; React wrappers start them in effects and dispose observers/frames, keeping SSR browser-safe.

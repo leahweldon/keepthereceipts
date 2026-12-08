@@ -105,6 +105,10 @@
   --glow-lilac: #DCD3FF;
   --glow-mint: #C9EEDD;
   --receipt-shadow: 0 10px 30px rgb(120 90 60 / 0.12);
+  --halftone-ink: oklch(0.290834 0.008360 75.253); /* #2E2B27 */
+  --halftone-halo: oklch(0.815690 0.079675 298.530872); /* #C9B8F0 */
+  --halftone-coral: oklch(0.707934 0.136728 38.326445); /* #E8805F */
+  --halftone-empty: oklch(0.903107 0.012643 75.36003); /* #E4DED6 */
 }
 .dark {
   --paper: oklch(0.200 0.006 70);
@@ -124,6 +128,8 @@
   --glow-lilac: #3a3458;
   --glow-mint: #24443a;
   --receipt-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  --halftone-ink: var(--ink);
+  --halftone-empty: var(--rule);
 }
 :root, .dark {
   --background: var(--paper);

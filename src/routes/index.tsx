@@ -15,6 +15,7 @@ import { ImportPrompt } from "@/components/ImportPrompt";
 import { ErrorPanel, LoadingPanel } from "@/components/States";
 import { TabPreview } from "@/components/TabPreview";
 import { Button } from "@/components/ui/button";
+import { HeroMark } from "@/components/Halftone";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -90,7 +91,7 @@ function Index() {
           <p className="sr-only">{hydrated ? orderLine(roll.wins.length, new Date(), cashier) : ""}</p>
           <div className="mt-6 flex flex-wrap gap-2">{addBtn}{reviewBtn}</div>
         </div>
-        <div id="hero-mark" aria-hidden className="order-1 h-[96px] md:order-2 md:h-[240px]" />
+        <HeroMark />
       </section>
       {uid && <ImportPrompt userId={uid} />}
 

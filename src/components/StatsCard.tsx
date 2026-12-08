@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { Win } from "@/lib/types";
 import { biggestTag, currentStreak, quarterStart, toISO } from "@/lib/stats";
+import { ActivityDots } from "./Halftone";
 
 export function StatsCard({ wins }: { wins: Win[] }) {
   const now = new Date();
@@ -12,7 +13,7 @@ export function StatsCard({ wins }: { wins: Win[] }) {
     [`Items Q${q}`, quarter],
     ["Streak", <>{streak}<span className="text-base text-muted-foreground"> wk</span></>],
     ["Top tag", <span className="serif-accent">{big ?? "—"}</span>],
-    ["13 weeks", <div id="activity-dots" className="h-[26px] w-full" />],
+    ["13 weeks", <ActivityDots wins={wins} />],
   ];
   return (
     <dl className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Stats">
