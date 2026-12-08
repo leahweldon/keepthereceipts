@@ -24,8 +24,6 @@ export const Route = createFileRoute("/_authenticated/tabs")({
   component: Tabs,
 });
 
-const btn = "";
-
 function Tabs() {
   const { user } = useAuth();
   const uid = user?.id ?? "";
@@ -54,10 +52,10 @@ function Tabs() {
       <form className="panel space-y-3 p-5" onSubmit={(e: FormEvent) => { e.preventDefault(); if (!name.trim()) return setNameErr(true); open.mutate(name); }}>
         <h2 className="text-[15px] font-medium">Open a tab</h2>
         <div className="flex gap-2">
-          <Input value={name} onChange={(e) => { setName(e.target.value); setNameErr(false); }} maxLength={40} placeholder="Frontend crew" aria-label="Tab name" />
-          <Button type="submit" disabled={open.isPending}>Open</Button>
+          <Input value={name} onChange={(e) => { setName(e.target.value); setNameErr(false); }} maxLength={40} placeholder="Frontend crew" aria-label="Tab name" aria-invalid={nameErr} aria-describedby={nameErr ? "tab-name-error" : undefined} />
+          <Button type="submit" variant="default" disabled={open.isPending}>Open</Button>
         </div>
-        {nameErr && <p role="alert" className="text-[13px] text-muted-foreground">Give the tab a name first.</p>}
+        {nameErr && <p id="tab-name-error" role="alert" className="text-[13px] text-muted-foreground">Give the tab a name first.</p>}
         {open.error && <p role="alert" className="label-mono text-red">{open.error.message}</p>}
         {created && (
           <div className="space-y-2 pt-2">
@@ -73,10 +71,10 @@ function Tabs() {
       <form className="panel space-y-3 p-5" onSubmit={(e: FormEvent) => { e.preventDefault(); if (!code.trim()) return setCodeErr(true); join.mutate(code); }}>
         <h2 className="text-[15px] font-medium">Join with code</h2>
         <div className="flex gap-2">
-          <Input value={code} onChange={(e) => { setCode(e.target.value); setCodeErr(false); }} placeholder="Code or invite link" aria-label="Invite code" className="font-mono text-sm" />
-          <Button type="submit" disabled={join.isPending}>Join</Button>
+          <Input value={code} onChange={(e) => { setCode(e.target.value); setCodeErr(false); }} placeholder="Code or invite link" aria-label="Invite code" className="font-mono text-sm" aria-invalid={codeErr} aria-describedby={codeErr ? "tab-code-error" : undefined} />
+          <Button type="submit" variant="default" disabled={join.isPending}>Join</Button>
         </div>
-        {codeErr && <p role="alert" className="text-[13px] text-muted-foreground">Paste a code or invite link first.</p>}
+        {codeErr && <p id="tab-code-error" role="alert" className="text-[13px] text-muted-foreground">Paste a code or invite link first.</p>}
         {join.error && <p role="alert" className="label-mono text-red">{join.error.message}</p>}
       </form>
       </div>

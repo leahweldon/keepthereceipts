@@ -54,12 +54,15 @@ export function longestStreak(wins: Win[]) {
 
 /** Consecutive ISO weeks with ≥1 item, ending with the current or previous week. */
 export function currentStreak(wins: Win[], now: Date = new Date()) {
-  const wk = (d: Date) => Math.round(weekStart(d).getTime() / (7 * 864e5));
-  const weeks = new Set(wins.map((w) => wk(parseISO(w.date))));
-  let k = wk(now);
-  if (!weeks.has(k)) k -= 1;
+  const weeks = new Set(wins.map((w) => toISO(weekStart(parseISO(w.date)))));
+  const cursor = weekStart(now);
+  // Step through local calendar Mondays, not elapsed milliseconds (DST-safe).
+  if (!weeks.has(toISO(cursor))) cursor.setDate(cursor.getDate() - 7);
   let n = 0;
-  while (weeks.has(k)) { n++; k--; }
+  while (weeks.has(toISO(cursor))) {
+    n++;
+    cursor.setDate(cursor.getDate() - 7);
+  }
   return n;
 }
 
