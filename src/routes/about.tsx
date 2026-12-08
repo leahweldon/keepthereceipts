@@ -20,7 +20,7 @@ const SECTIONS = [
   ["How it works", "Press N, type what you did, tag it, size it. At review time, pick a date range and print your receipt — or copy it straight into your self-review."],
   ["Tabs", "Open a tab with a few colleagues or friends. Each week, the items you choose to share print on one receipt, and people can stamp them: NICE, PAID ✓, STEAL THIS or SAME."],
   ["Privacy", "Your items are stored in your account and are private by default. Only items you mark 'Share to my tabs' are visible, and only to people in your tabs. No public profiles, no follower counts."],
-  ["Who made it", "Placeholder — add a few lines about who built Receipts and why."],
+  ["Who made it", "I'm Leah, a software engineer at IBM in Dublin. I built Receipts during SheBuilds, Lovable's learning programme, because I'd just started a new job and knew I'd forget half of what I did by review time. It's also an experiment in a quieter kind of social app: small circles, nothing to perform. More of my work is at leahweldon.com."],
 ];
 
 function About() {
